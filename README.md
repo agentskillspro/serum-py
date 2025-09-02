@@ -1,16 +1,19 @@
-# Decomp - LLM Fingerprinting Service
+# Decomp - LLM Regression Suite
 
-A fuzzy fingerprinting service for Large Language Models (LLMs) to measure drift based on instruction datasets.
+A regression testing suite for Large Language Models (LLMs) to detect drift and measure consistency across versions using instruction datasets. Designed for external language model providers to easily align with their domain-specific requirements.
 
 ## Features
 
+- **Regression Testing Suite**: Comprehensive testing framework for detecting LLM drift across versions
 - **Strict Mode**: Direct matching with temperature 0 for precise comparisons
 - **Fuzzy Mode**: Semantic matching using embeddings and LLM-as-a-judge for nuanced drift detection
 - **Dataset Generation**: Automatically create instruction datasets from documents using SpaCy for chunking
 - **Model Workspace**: Portable workspace structure with manifests and logs for reproducible testing
 - **Raw Document Storage**: Automatic storage of source documents for full reproducibility
+- **Compression/Decompression Testing**: Specialized instruction types for evaluating model capabilities
 - **Async Python**: Fully asynchronous implementation for efficient processing
 - **Configurable**: Flexible configuration for providers, models, and API keys
+- **Domain Alignment**: Easy customization for external language model providers to align with their specific domains
 
 ## Installation
 
@@ -18,16 +21,53 @@ A fuzzy fingerprinting service for Large Language Models (LLMs) to measure drift
 pip install decomp
 ```
 
-## Quick Start
+## Sample Workspace
+
+A sample workspace is provided in the `examples/sample_workspace` directory to help you get started with Decomp. This workspace includes:
+
+- A sample technical documentation file
+- A workspace manifest
+- Instructions for using the CLI
+
+To try it out, navigate to the sample workspace directory and follow the instructions in its README.
+
+## CLI Usage
+
+Decomp provides a comprehensive CLI for managing your regression testing workflow:
+
+```bash
+# Create a new workspace
+decomp create-workspace --name my_model --workspace-path ./my_model_workspace
+
+# Generate a dataset from documentation
+decomp generate-dataset --workspace-path ./my_model_workspace \
+  --document-path ./docs/manual.txt --dataset-name regression_v1 \
+  --model gpt-3.5-turbo --api-key YOUR_API_KEY \
+  --compression-prompt "Create a brief summary of this technical documentation" \
+  --decompression-prompt "Expand this summary into a detailed explanation"
+
+# Run strict mode regression testing
+decomp run-test --workspace-path ./my_model_workspace \
+  --dataset-name regression_v1 --mode strict \
+  --model gpt-3.5-turbo --api-key YOUR_API_KEY \
+  --provider-url https://api.openai.com/v1
+
+# List datasets in workspace
+decomp list-datasets --workspace-path ./my_model_workspace
+```
+
+## Python API
+
+You can also use Decomp programmatically through its Python API:
 
 ```python
 import asyncio
 from decomp import Fingerprinter, DatasetGenerator, Config, DatasetConfig
 
-# Create a workspace for your model
+# Create a workspace for your model regression testing
 workspace_path = "./my_model_workspace"
 
-# Configure the fingerprinting service
+# Configure the fingerprinting service for your domain
 config = Config(
     provider_url="https://api.openai.com/v1",
     provider_model="gpt-3.5-turbo",
@@ -37,7 +77,7 @@ config = Config(
 # Initialize the fingerprinter with workspace
 fingerprinter = Fingerprinter(config, workspace_path)
 
-# Configure dataset generation
+# Configure dataset generation for regression testing
 dataset_config = DatasetConfig(
     model="gpt-3.5-turbo",
     api_key="your-openai-api-key"
@@ -46,43 +86,48 @@ dataset_config = DatasetConfig(
 # Initialize the generator with workspace
 generator = DatasetGenerator(dataset_config, workspace_path)
 
-# Generate a dataset from a document (automatically stores raw document)
-async def generate_dataset():
-    dataset_name = await generator.create_dataset("path/to/document.txt", "my_dataset")
-    print(f"Generated dataset: {dataset_name}")
+# Generate a regression dataset from documentation (automatically stores raw document)
+async def generate_regression_dataset():
+    dataset_name = await generator.create_dataset(
+        "path/to/documentation.txt", 
+        "regression_test_v1",
+        compression_prompt="Create a brief summary of this technical documentation",
+        decompression_prompt="Expand this summary into a detailed explanation"
+    )
+    print(f"Generated regression dataset: {dataset_name}")
 
-# Run strict mode fingerprinting
-async def run_strict_mode():
-    results = await fingerprinter.strict_mode("my_dataset")
+# Run strict mode regression testing
+async def run_strict_mode_regression():
+    results = await fingerprinter.strict_mode("regression_test_v1")
     print(results["drift_report"])
 
-# Run fuzzy mode fingerprinting
-async def run_fuzzy_mode():
-    results = await fingerprinter.fuzzy_mode("my_dataset")
+# Run fuzzy mode regression testing
+async def run_fuzzy_mode_regression():
+    results = await fingerprinter.fuzzy_mode("regression_test_v1")
     print(results["drift_report"])
 
 # Run the async functions
-asyncio.run(generate_dataset())
-asyncio.run(run_strict_mode())
-asyncio.run(run_fuzzy_mode())
+asyncio.run(generate_regression_dataset())
+asyncio.run(run_strict_mode_regression())
+asyncio.run(run_fuzzy_mode_regression())
 ```
 
 ## Model Workspace Structure
 
-The model workspace provides a portable and reproducible environment for your fingerprinting work:
+The model workspace provides a portable and reproducible environment for your regression testing:
 
 ```
 my_model_workspace/
 ├── manifest.json              # Model manifest with metadata
 ├── docs/                      # Raw source documents
-│   └── document.txt           # Stored source document
+│   └── documentation.txt      # Stored source document for regression testing
 ├── datasets/
-│   └── my_dataset/
+│   └── regression_test_v1/
 │       ├── manifest.json      # Dataset manifest with generation details
-│       └── instructions.json  # Generated instruction pairs
+│       └── instructions.json  # Generated instruction pairs (including compression/decompression)
 └── logs/
     ├── run-uuid-1.json        # Log for dataset generation
-    ├── run-uuid-2.json        # Log for fingerprinting run
+    ├── run-uuid-2.json        # Log for regression testing run
     └── ...
 ```
 
@@ -114,6 +159,10 @@ dataset_config = DatasetConfig(
     chunk_size=1000,           # Size of document chunks (default 1000)
     overlap=100                # Overlap between chunks (default 100)
 )
+
+# When generating datasets, you can also specify custom prompts for:
+# - Compression tasks (default: "Summarize the following text")
+# - Decompression tasks (default: "Expand on the following summary")
 ```
 
 ## Requirements
@@ -160,8 +209,9 @@ Returns:
 #### `__init__(config: DatasetConfig, workspace_path: str)`
 Initialize the dataset generator with configuration and workspace path.
 
-#### `create_dataset(document_path: str, dataset_name: str)`
+#### `create_dataset(document_path: str, dataset_name: str, compression_prompt: str = "Summarize the following text", decompression_prompt: str = "Expand on the following summary")`
 Create instruction dataset from a document and save to workspace.
+Compression and decompression prompts can be customized for domain-specific testing.
 Automatically stores the raw document in the workspace's docs directory.
 
 Returns:

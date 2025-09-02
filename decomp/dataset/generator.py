@@ -45,13 +45,17 @@ class DatasetGenerator:
             logger.error(f"Error loading SpaCy model: {e}")
             self.nlp = None
     
-    async def create_dataset(self, document_path: str, dataset_name: str) -> str:
+    async def create_dataset(self, document_path: str, dataset_name: str, 
+                           compression_prompt: str = "Summarize the following text",
+                           decompression_prompt: str = "Expand on the following summary") -> str:
         """
         Create instruction dataset from a document and save to workspace.
         
         Args:
             document_path: Path to the source document
             dataset_name: Name for the new dataset
+            compression_prompt: Prompt to use for compression tasks
+            decompression_prompt: Prompt to use for decompression tasks
             
         Returns:
             Name of the created dataset
@@ -69,7 +73,9 @@ class DatasetGenerator:
             model_used=self.config.model,
             parameters={
                 "chunk_size": self.config.chunk_size,
-                "overlap": self.config.overlap
+                "overlap": self.config.overlap,
+                "compression_prompt": compression_prompt,
+                "decompression_prompt": decompression_prompt
             }
         )
         self.workspace.log_run(run_log)
@@ -98,11 +104,11 @@ class DatasetGenerator:
             
             # Generate instruction pairs for each chunk
             summary_tasks = [
-                self._generate_summary_instruction(chunk) 
+                self._generate_summary_instruction(chunk, compression_prompt) 
                 for chunk in chunks
             ]
             expand_tasks = [
-                self._generate_expand_instruction(chunk) 
+                self._generate_expand_instruction(chunk, decompression_prompt) 
                 for chunk in chunks
             ]
             
@@ -112,7 +118,7 @@ class DatasetGenerator:
             # Combine all instructions
             all_instructions = summary_instructions + expand_instructions
             
-            # Create dataset manifest
+            # Create dataset manifest with configurable prompts
             dataset_manifest = self.workspace.create_dataset_manifest(
                 name=dataset_name,
                 generated_by=self.config.model,
@@ -123,6 +129,19 @@ class DatasetGenerator:
                 }
             )
             dataset_manifest.instruction_count = len(all_instructions)
+            dataset_manifest.compression_prompt = compression_prompt
+            dataset_manifest.decompression_prompt = decompression_prompt
+            
+            # Save updated dataset manifest
+            dataset_dir = self.workspace.datasets_path / dataset_name
+            manifest_path = dataset_dir / "manifest.json"
+            
+            # Convert datetime objects to strings for JSON serialization
+            data = dataset_manifest.model_dump()
+            data['created_at'] = data['created_at'].isoformat()
+            
+            with open(manifest_path, 'w') as f:
+                json.dump(data, f, indent=2)
             
             # Save instructions to dataset directory
             dataset_dir = self.workspace.datasets_path / dataset_name
@@ -230,12 +249,13 @@ class DatasetGenerator:
                     chunks.append(chunk)
             return chunks
     
-    async def _generate_summary_instruction(self, chunk: str) -> Dict[str, str]:
+    async def _generate_summary_instruction(self, chunk: str, compression_prompt: str = "Summarize the following text") -> Dict[str, str]:
         """
         Generate summary instruction from a text chunk.
         
         Args:
             chunk: Text chunk to summarize
+            compression_prompt: Prompt to use for compression task
             
         Returns:
             Instruction-response pair for summary
@@ -243,17 +263,18 @@ class DatasetGenerator:
         # In a real implementation, this would use the LLM to generate a summary
         # For now, we'll use a placeholder
         return {
-            "instruction": "Summarize the following text",
+            "instruction": compression_prompt,
             "input": chunk,
             "output": f"Summary of the provided text: {chunk[:100]}..."  # Placeholder
         }
     
-    async def _generate_expand_instruction(self, chunk: str) -> Dict[str, str]:
+    async def _generate_expand_instruction(self, chunk: str, decompression_prompt: str = "Expand on the following summary") -> Dict[str, str]:
         """
         Generate expansion instruction from a text chunk.
         
         Args:
             chunk: Text chunk to expand
+            decompression_prompt: Prompt to use for decompression task
             
         Returns:
             Instruction-response pair for expansion
@@ -261,7 +282,7 @@ class DatasetGenerator:
         # In a real implementation, this would use the LLM to generate an expansion
         # For now, we'll use a placeholder
         return {
-            "instruction": "Expand on the following summary",
+            "instruction": decompression_prompt,
             "input": chunk,
             "output": f"Expanded version of: {chunk}. This is an expanded explanation..."  # Placeholder
         }

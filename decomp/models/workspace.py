@@ -28,6 +28,9 @@ class DatasetManifest(BaseModel):
     source_documents: List[str] = []
     generation_params: Dict[str, Any] = {}
     instruction_count: int = 0
+    # Configurable prompts for compression/decompression tasks
+    compression_prompt: str = "Summarize the following text"
+    decompression_prompt: str = "Expand on the following summary"
 
 
 class RunLog(BaseModel):

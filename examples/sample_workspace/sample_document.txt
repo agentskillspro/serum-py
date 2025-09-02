@@ -1,0 +1,28 @@
+# Sample Documentation for Regression Testing
+
+This is a sample technical documentation that will be used to demonstrate the Decomp regression testing suite. The Decomp tool is designed to help external language model providers detect drift and measure consistency across different versions of their models.
+
+## Key Features
+
+1. **Regression Testing Suite**: Comprehensive testing framework for detecting LLM drift across versions
+2. **Strict Mode**: Direct matching with temperature 0 for precise comparisons
+3. **Fuzzy Mode**: Semantic matching using embeddings and LLM-as-a-judge for nuanced drift detection
+4. **Dataset Generation**: Automatically create instruction datasets from documents using SpaCy for chunking
+5. **Model Workspace**: Portable workspace structure with manifests and logs for reproducible testing
+
+## How It Works
+
+The Decomp tool works by generating instruction datasets from documentation and then using those datasets to test model consistency over time. The tool supports two modes of testing:
+
+- **Strict Mode**: Compares exact output matches for deterministic results
+- **Fuzzy Mode**: Uses semantic similarity and LLM-as-a-judge for more nuanced comparisons
+
+## Benefits for External Providers
+
+External language model providers can use Decomp to:
+
+1. Detect performance regressions when updating their models
+2. Measure consistency across different model versions
+3. Align their models with domain-specific requirements
+4. Create reproducible testing environments with workspaces
+5. Customize compression and decompression prompts for their specific use cases
