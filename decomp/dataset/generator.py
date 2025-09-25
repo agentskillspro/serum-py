@@ -4,11 +4,13 @@ Dataset generation module for creating instruction datasets from documents.
 import asyncio
 import logging
 import uuid
+import json
 from typing import List, Dict, Any
 from datetime import datetime
 import spacy
+import openai
 from ..config.settings import DatasetConfig
-from ..utils.helpers import batch_process
+from ..utils.helpers import batch_process, identify_domain_keywords
 from ..workspace.manager import WorkspaceManager
 from ..models.workspace import RunLog
 
@@ -24,17 +26,27 @@ class DatasetException(Exception):
 
 class DatasetGenerator:
     """Generator for creating instruction datasets from documents."""
-    
+
     def __init__(self, config: DatasetConfig, workspace_path: str):
         """
         Initialize the dataset generator with configuration.
-        
+
         Args:
             config: Configuration object for dataset generation
             workspace_path: Path to the model workspace
         """
         self.config = config
         self.workspace = WorkspaceManager(workspace_path)
+
+        # Initialize OpenAI client for instruction generation
+        try:
+            self.client = openai.AsyncOpenAI(
+                api_key=config.api_key
+            )
+        except Exception as e:
+            logger.error(f"Failed to initialize OpenAI client: {e}")
+            raise DatasetException(f"Failed to initialize OpenAI client: {e}")
+
         # Load SpaCy model (would need to be installed separately)
         try:
             self.nlp = spacy.load("en_core_web_sm")
@@ -45,21 +57,25 @@ class DatasetGenerator:
             logger.error(f"Error loading SpaCy model: {e}")
             self.nlp = None
     
-    async def create_dataset(self, document_path: str, dataset_name: str, 
+    async def create_dataset(self, document_path: str, dataset_name: str,
                            compression_prompt: str = "Summarize the following text",
-                           decompression_prompt: str = "Expand on the following summary") -> str:
+                           decompression_prompt: str = "Expand on the following summary",
+                           include_domain_specific: bool = True,
+                           domain_type: str = "general") -> str:
         """
         Create instruction dataset from a document and save to workspace.
-        
+
         Args:
             document_path: Path to the source document
             dataset_name: Name for the new dataset
             compression_prompt: Prompt to use for compression tasks
             decompression_prompt: Prompt to use for decompression tasks
-            
+            include_domain_specific: Whether to include additional domain-specific instructions
+            domain_type: Type of domain for specialized instructions (general, technical, legal, etc.)
+
         Returns:
             Name of the created dataset
-            
+
         Raises:
             DatasetException: If dataset creation fails
         """
@@ -104,19 +120,41 @@ class DatasetGenerator:
             
             # Generate instruction pairs for each chunk
             summary_tasks = [
-                self._generate_summary_instruction(chunk, compression_prompt) 
+                self._generate_summary_instruction(chunk, compression_prompt)
                 for chunk in chunks
             ]
             expand_tasks = [
-                self._generate_expand_instruction(chunk, decompression_prompt) 
+                self._generate_expand_instruction(chunk, decompression_prompt)
                 for chunk in chunks
             ]
-            
+
+            # Generate domain-specific instructions if requested
+            domain_tasks = []
+            if include_domain_specific:
+                # Limit domain-specific instructions to a subset of chunks to avoid API quota issues
+                sample_chunks = chunks[:min(len(chunks), 3)]  # Use first 3 chunks
+                for chunk in sample_chunks:
+                    domain_tasks.append(self._generate_domain_specific_instructions(chunk, domain_type))
+
+            # Execute all tasks concurrently
             summary_instructions = await asyncio.gather(*summary_tasks)
             expand_instructions = await asyncio.gather(*expand_tasks)
-            
+
+            domain_instructions_nested = []
+            if domain_tasks:
+                domain_instructions_nested = await asyncio.gather(*domain_tasks)
+
+            # Flatten domain-specific instructions
+            domain_instructions = []
+            for instruction_list in domain_instructions_nested:
+                domain_instructions.extend(instruction_list)
+
             # Combine all instructions
-            all_instructions = summary_instructions + expand_instructions
+            all_instructions = summary_instructions + expand_instructions + domain_instructions
+
+            logger.info(f"Generated {len(summary_instructions)} compression instructions, "
+                       f"{len(expand_instructions)} decompression instructions, "
+                       f"and {len(domain_instructions)} domain-specific instructions")
             
             # Create dataset manifest with configurable prompts
             dataset_manifest = self.workspace.create_dataset_manifest(
@@ -251,38 +289,217 @@ class DatasetGenerator:
     
     async def _generate_summary_instruction(self, chunk: str, compression_prompt: str = "Summarize the following text") -> Dict[str, str]:
         """
-        Generate summary instruction from a text chunk.
-        
+        Generate summary instruction from a text chunk using LLM.
+
         Args:
             chunk: Text chunk to summarize
             compression_prompt: Prompt to use for compression task
-            
+
         Returns:
             Instruction-response pair for summary
         """
-        # In a real implementation, this would use the LLM to generate a summary
-        # For now, we'll use a placeholder
-        return {
-            "instruction": compression_prompt,
-            "input": chunk,
-            "output": f"Summary of the provided text: {chunk[:100]}..."  # Placeholder
-        }
-    
+        try:
+            # Extract domain keywords to inform the instruction
+            keywords = identify_domain_keywords(chunk, top_k=5)
+            keyword_context = f" Focus on these key concepts: {', '.join(keywords)}." if keywords else ""
+
+            # Generate the summary using the LLM with temperature 0 for consistency
+            system_prompt = (
+                f"You are a domain expert. {compression_prompt} concisely while preserving "
+                f"all critical information and technical accuracy.{keyword_context} "
+                f"Respond only with the summary, no additional commentary."
+            )
+
+            response = await self.client.chat.completions.create(
+                model=self.config.model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": chunk}
+                ],
+                temperature=0.0,  # Deterministic generation
+                max_tokens=min(len(chunk.split()) // 2, 500)  # Roughly half the input length
+            )
+
+            summary = response.choices[0].message.content or ""
+
+            if not summary.strip():
+                raise DatasetException("Empty summary generated")
+
+            return {
+                "instruction": compression_prompt,
+                "input": chunk,
+                "output": summary.strip(),
+                "instruction_type": "compression",
+                "domain_keywords": keywords
+            }
+
+        except openai.APIError as e:
+            logger.error(f"OpenAI API error in summary generation: {e}")
+            # Fallback to a simple truncation
+            return {
+                "instruction": compression_prompt,
+                "input": chunk,
+                "output": f"[API Error] Truncated content: {chunk[:200]}...",
+                "instruction_type": "compression",
+                "error": str(e)
+            }
+        except Exception as e:
+            logger.error(f"Error generating summary instruction: {e}")
+            raise DatasetException(f"Failed to generate summary: {e}")
+
     async def _generate_expand_instruction(self, chunk: str, decompression_prompt: str = "Expand on the following summary") -> Dict[str, str]:
         """
-        Generate expansion instruction from a text chunk.
-        
+        Generate expansion instruction from a text chunk using LLM.
+
         Args:
-            chunk: Text chunk to expand
+            chunk: Text chunk to create expansion from
             decompression_prompt: Prompt to use for decompression task
-            
+
         Returns:
             Instruction-response pair for expansion
         """
-        # In a real implementation, this would use the LLM to generate an expansion
-        # For now, we'll use a placeholder
-        return {
-            "instruction": decompression_prompt,
-            "input": chunk,
-            "output": f"Expanded version of: {chunk}. This is an expanded explanation..."  # Placeholder
-        }
+        try:
+            # First, create a summary of the chunk to use as input for expansion
+            summary_response = await self.client.chat.completions.create(
+                model=self.config.model,
+                messages=[
+                    {"role": "system", "content": "Create a brief, dense summary of the following text. Include only key points."},
+                    {"role": "user", "content": chunk}
+                ],
+                temperature=0.0,
+                max_tokens=min(len(chunk.split()) // 4, 200)  # Quarter of original length
+            )
+
+            summary = summary_response.choices[0].message.content or ""
+
+            if not summary.strip():
+                # Fallback: create a simple summary
+                summary = f"Key points from: {chunk[:150]}..."
+
+            # Extract domain keywords from the original chunk
+            keywords = identify_domain_keywords(chunk, top_k=5)
+            keyword_context = f" Make sure to elaborate on: {', '.join(keywords)}." if keywords else ""
+
+            # Generate the expansion using the summary as input
+            system_prompt = (
+                f"You are a domain expert. {decompression_prompt} into a detailed, "
+                f"comprehensive explanation that covers all relevant aspects.{keyword_context} "
+                f"Provide thorough coverage of the topic while maintaining accuracy."
+            )
+
+            expansion_response = await self.client.chat.completions.create(
+                model=self.config.model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": summary}
+                ],
+                temperature=0.0,  # Deterministic generation
+                max_tokens=min(len(chunk.split()) * 2, 1000)  # Up to double the original length
+            )
+
+            expansion = expansion_response.choices[0].message.content or ""
+
+            if not expansion.strip():
+                raise DatasetException("Empty expansion generated")
+
+            return {
+                "instruction": decompression_prompt,
+                "input": summary.strip(),  # Use the summary as input
+                "output": expansion.strip(),
+                "instruction_type": "decompression",
+                "domain_keywords": keywords,
+                "original_chunk": chunk  # Keep reference to original for validation
+            }
+
+        except openai.APIError as e:
+            logger.error(f"OpenAI API error in expansion generation: {e}")
+            # Fallback to simple expansion
+            return {
+                "instruction": decompression_prompt,
+                "input": f"Brief summary: {chunk[:100]}...",
+                "output": f"[API Error] Expanded content based on: {chunk}",
+                "instruction_type": "decompression",
+                "error": str(e)
+            }
+        except Exception as e:
+            logger.error(f"Error generating expansion instruction: {e}")
+            raise DatasetException(f"Failed to generate expansion: {e}")
+
+    async def _generate_domain_specific_instructions(self, chunk: str, domain_type: str = "general") -> List[Dict[str, str]]:
+        """
+        Generate domain-specific instruction types beyond compression/decompression.
+
+        Args:
+            chunk: Text chunk to create instructions from
+            domain_type: Type of domain (technical, legal, medical, etc.)
+
+        Returns:
+            List of domain-specific instruction-response pairs
+        """
+        instructions = []
+
+        try:
+            # Extract domain keywords
+            keywords = identify_domain_keywords(chunk, top_k=10)
+
+            # Question-Answer instruction
+            qa_response = await self.client.chat.completions.create(
+                model=self.config.model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": f"Based on the following text, create a specific, answerable question that tests understanding of the key concepts. Then provide a complete, accurate answer. Format: Q: [question] A: [answer]"
+                    },
+                    {"role": "user", "content": chunk}
+                ],
+                temperature=0.0,
+                max_tokens=400
+            )
+
+            qa_content = qa_response.choices[0].message.content or ""
+            if "Q:" in qa_content and "A:" in qa_content:
+                try:
+                    question_part = qa_content.split("A:")[0].replace("Q:", "").strip()
+                    answer_part = qa_content.split("A:", 1)[1].strip()
+
+                    instructions.append({
+                        "instruction": "Answer the following question based on the provided context",
+                        "input": f"Context: {chunk[:300]}...\n\nQuestion: {question_part}",
+                        "output": answer_part,
+                        "instruction_type": "question_answer",
+                        "domain_keywords": keywords
+                    })
+                except:
+                    logger.warning("Failed to parse Q&A format")
+
+            # Concept Explanation instruction
+            if keywords:
+                main_concept = keywords[0] if keywords else "main concept"
+                concept_response = await self.client.chat.completions.create(
+                    model=self.config.model,
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": f"Explain the concept of '{main_concept}' as it appears in the following text. Provide a clear, comprehensive explanation."
+                        },
+                        {"role": "user", "content": chunk}
+                    ],
+                    temperature=0.0,
+                    max_tokens=300
+                )
+
+                concept_explanation = concept_response.choices[0].message.content or ""
+                if concept_explanation.strip():
+                    instructions.append({
+                        "instruction": f"Explain the concept of '{main_concept}' in the given context",
+                        "input": chunk,
+                        "output": concept_explanation.strip(),
+                        "instruction_type": "concept_explanation",
+                        "domain_keywords": keywords,
+                        "target_concept": main_concept
+                    })
+
+        except Exception as e:
+            logger.error(f"Error generating domain-specific instructions: {e}")
+
+        return instructions

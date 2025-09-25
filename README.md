@@ -1,254 +1,225 @@
-# Decomp - LLM Regression Suite
+# Decomp - Domain-Specific LLM Fingerprinting
 
-A regression testing suite for Large Language Models (LLMs) to detect drift and measure consistency across versions using instruction datasets. Designed for external language model providers to easily align with their domain-specific requirements.
+**Production-ready domain fingerprinting system for Large Language Models with comprehensive versioning, model provenance tracking, and cross-model compatibility testing.**
 
-## Features
+[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Documentation](https://img.shields.io/badge/docs-available-brightgreen.svg)](./docs/)
 
-- **Regression Testing Suite**: Comprehensive testing framework for detecting LLM drift across versions
-- **Strict Mode**: Direct matching with temperature 0 for precise comparisons
-- **Fuzzy Mode**: Semantic matching using embeddings and LLM-as-a-judge for nuanced drift detection
-- **Dataset Generation**: Automatically create instruction datasets from documents using SpaCy for chunking
-- **Model Workspace**: Portable workspace structure with manifests and logs for reproducible testing
-- **Raw Document Storage**: Automatic storage of source documents for full reproducibility
-- **Compression/Decompression Testing**: Specialized instruction types for evaluating model capabilities
-- **Async Python**: Fully asynchronous implementation for efficient processing
-- **Configurable**: Flexible configuration for providers, models, and API keys
-- **Domain Alignment**: Easy customization for external language model providers to align with their specific domains
+## 🎯 Overview
 
-## Installation
+Decomp creates **versioned domain fingerprints** from documents that can be used to test any LLM's compatibility with specific domains. Generate standardized, portable fingerprints once and test unlimited models against them with full provenance tracking.
+
+### Key Concepts
+
+- **Domain Fingerprint**: A versioned, standardized dataset generated from domain documents
+- **Cross-Model Testing**: Test any LLM against existing fingerprints without regeneration
+- **Provenance Tracking**: Complete model lineage for dataset generation and testing
+- **Semantic Versioning**: MAJOR.MINOR.PATCH versioning with backward compatibility
+
+## 🚀 Quick Start
+
+### Installation
 
 ```bash
 pip install decomp
-```
 
-## Sample Workspace
-
-A sample workspace is provided in the `examples/sample_workspace` directory to help you get started with Decomp. This workspace includes:
-
-- A sample technical documentation file
-- A workspace manifest
-- Instructions for using the CLI
-
-To try it out, navigate to the sample workspace directory and follow the instructions in its README.
-
-## CLI Usage
-
-Decomp provides a comprehensive CLI for managing your regression testing workflow:
-
-```bash
-# Create a new workspace
-decomp create-workspace --name my_model --workspace-path ./my_model_workspace
-
-# Generate a dataset from documentation
-decomp generate-dataset --workspace-path ./my_model_workspace \
-  --document-path ./docs/manual.txt --dataset-name regression_v1 \
-  --model gpt-3.5-turbo --api-key YOUR_API_KEY \
-  --compression-prompt "Create a brief summary of this technical documentation" \
-  --decompression-prompt "Expand this summary into a detailed explanation"
-
-# Run strict mode regression testing
-decomp run-test --workspace-path ./my_model_workspace \
-  --dataset-name regression_v1 --mode strict \
-  --model gpt-3.5-turbo --api-key YOUR_API_KEY \
-  --provider-url https://api.openai.com/v1
-
-# List datasets in workspace
-decomp list-datasets --workspace-path ./my_model_workspace
-```
-
-## Python API
-
-You can also use Decomp programmatically through its Python API:
-
-```python
-import asyncio
-from decomp import Fingerprinter, DatasetGenerator, Config, DatasetConfig
-
-# Create a workspace for your model regression testing
-workspace_path = "./my_model_workspace"
-
-# Configure the fingerprinting service for your domain
-config = Config(
-    provider_url="https://api.openai.com/v1",
-    provider_model="gpt-3.5-turbo",
-    provider_api_key="your-openai-api-key"
-)
-
-# Initialize the fingerprinter with workspace
-fingerprinter = Fingerprinter(config, workspace_path)
-
-# Configure dataset generation for regression testing
-dataset_config = DatasetConfig(
-    model="gpt-3.5-turbo",
-    api_key="your-openai-api-key"
-)
-
-# Initialize the generator with workspace
-generator = DatasetGenerator(dataset_config, workspace_path)
-
-# Generate a regression dataset from documentation (automatically stores raw document)
-async def generate_regression_dataset():
-    dataset_name = await generator.create_dataset(
-        "path/to/documentation.txt", 
-        "regression_test_v1",
-        compression_prompt="Create a brief summary of this technical documentation",
-        decompression_prompt="Expand this summary into a detailed explanation"
-    )
-    print(f"Generated regression dataset: {dataset_name}")
-
-# Run strict mode regression testing
-async def run_strict_mode_regression():
-    results = await fingerprinter.strict_mode("regression_test_v1")
-    print(results["drift_report"])
-
-# Run fuzzy mode regression testing
-async def run_fuzzy_mode_regression():
-    results = await fingerprinter.fuzzy_mode("regression_test_v1")
-    print(results["drift_report"])
-
-# Run the async functions
-asyncio.run(generate_regression_dataset())
-asyncio.run(run_strict_mode_regression())
-asyncio.run(run_fuzzy_mode_regression())
-```
-
-## Model Workspace Structure
-
-The model workspace provides a portable and reproducible environment for your regression testing:
-
-```
-my_model_workspace/
-├── manifest.json              # Model manifest with metadata
-├── docs/                      # Raw source documents
-│   └── documentation.txt      # Stored source document for regression testing
-├── datasets/
-│   └── regression_test_v1/
-│       ├── manifest.json      # Dataset manifest with generation details
-│       └── instructions.json  # Generated instruction pairs (including compression/decompression)
-└── logs/
-    ├── run-uuid-1.json        # Log for dataset generation
-    ├── run-uuid-2.json        # Log for regression testing run
-    └── ...
-```
-
-## Configuration
-
-### Fingerprinter Configuration
-
-```python
-from decomp import Config
-
-config = Config(
-    provider_url="https://api.openai.com/v1",  # API endpoint
-    provider_model="gpt-3.5-turbo",            # Model to use
-    provider_api_key="your-api-key",           # API key
-    temperature=0.0,                           # Temperature (default 0.0)
-    datasets=["my_dataset"],                   # Dataset names
-    judge_model="gpt-4"                        # Model for LLM judge (optional)
-)
-```
-
-### Dataset Generator Configuration
-
-```python
-from decomp import DatasetConfig
-
-dataset_config = DatasetConfig(
-    model="gpt-3.5-turbo",     # Model to use
-    api_key="your-api-key",    # API key
-    chunk_size=1000,           # Size of document chunks (default 1000)
-    overlap=100                # Overlap between chunks (default 100)
-)
-
-# When generating datasets, you can also specify custom prompts for:
-# - Compression tasks (default: "Summarize the following text")
-# - Decompression tasks (default: "Expand on the following summary")
-```
-
-## Requirements
-
-- Python 3.8+
-- OpenAI API key
-- SpaCy model (en_core_web_sm recommended)
-
-## Installation of Dependencies
-
-```bash
-# Install the package
-pip install decomp
-
-# Install SpaCy model
+# Install SpaCy model for document processing
 python -m spacy download en_core_web_sm
 ```
 
-## API Reference
-
-### Fingerprinter
-
-#### `__init__(config: Config, workspace_path: str)`
-Initialize the fingerprinter with configuration and workspace path.
-
-#### `strict_mode(dataset_name: str)`
-Run strict mode fingerprinting with direct matching using temperature 0.
-
-Returns:
-- `matches`: List of match results
-- `drift_report`: Detailed drift report
-
-#### `fuzzy_mode(dataset_name: str)`
-Run fuzzy mode fingerprinting with semantic matching using temperature 0.
-
-Returns:
-- `semantic_matches`: Instruction-response pairs
-- `embeddings`: Generated embeddings
-- `judge_results`: LLM judge evaluations
-- `drift_report`: Detailed drift report
-
-### DatasetGenerator
-
-#### `__init__(config: DatasetConfig, workspace_path: str)`
-Initialize the dataset generator with configuration and workspace path.
-
-#### `create_dataset(document_path: str, dataset_name: str, compression_prompt: str = "Summarize the following text", decompression_prompt: str = "Expand on the following summary")`
-Create instruction dataset from a document and save to workspace.
-Compression and decompression prompts can be customized for domain-specific testing.
-Automatically stores the raw document in the workspace's docs directory.
-
-Returns:
-- Name of the created dataset
-
-### WorkspaceManager
-
-#### `__init__(workspace_path: str)`
-Initialize the workspace manager with workspace path.
-
-#### `store_document(document_path: str, document_name: Optional[str] = None)`
-Store a raw document in the workspace.
-
-#### `create_dataset_manifest(name: str, generated_by: str, source_documents: List[str], generation_params: Dict[str, Any])`
-Create a new dataset manifest.
-
-#### `load_dataset_manifest(name: str)`
-Load a dataset manifest.
-
-#### `log_run(run_log: RunLog)`
-Log a run (dataset generation or fingerprinting).
-
-#### `get_run_log(run_id: str)`
-Get a run log by ID.
-
-## Error Handling
-
-The library raises custom exceptions for error conditions:
-
-- `FingerprintException`: For fingerprinting service errors
-- `DatasetException`: For dataset generation errors
+### Create Your First Domain Fingerprint
 
 ```python
-from decomp import FingerprintException
+import asyncio
+from decomp.fingerprint import DomainFingerprintManager
 
-try:
-    results = await fingerprinter.strict_mode("nonexistent_dataset")
-except FingerprintException as e:
-    print(f"Fingerprinting error: {e}")
+# Initialize fingerprint manager
+manager = DomainFingerprintManager("./fingerprints")
+
+# Create domain fingerprint from documents
+fingerprint_id = await manager.create_domain_fingerprint(
+    domain_name="Legal Contracts",
+    domain_type="legal",
+    document_paths=["contracts/contract1.pdf", "contracts/contract2.pdf"],
+    generator_config={
+        "model": "gpt-4",
+        "api_key": "your-openai-key"
+    },
+    baseline_models=[
+        {"provider_model": "gpt-4", "provider_api_key": "your-key"},
+        {"provider_model": "claude-3-sonnet", "provider_api_key": "your-key"}
+    ]
+)
+
+print(f"Created fingerprint: {fingerprint_id}")
 ```
+
+### Test Any Model Against the Fingerprint
+
+```python
+from decomp.fingerprint import CrossModelTester
+
+# Initialize cross-model tester
+tester = CrossModelTester("./fingerprints", "./test_results")
+
+# Test a new model against the fingerprint
+test_id = await tester.run_compatibility_test(
+    fingerprint_id=fingerprint_id,
+    fingerprint_version="1.0.0",
+    test_model_config={
+        "provider_model": "llama-2-70b",
+        "provider_url": "https://api.replicate.com/v1",
+        "provider_api_key": "your-replicate-key"
+    }
+)
+
+# Get comprehensive compatibility report
+report = await tester.generate_compatibility_report(fingerprint_id)
+print(f"Compatibility Score: {report['summary']['average_compatibility']:.3f}")
+```
+
+## 📋 Features
+
+### 🏗️ **Domain Fingerprinting**
+- Generate standardized fingerprints from domain documents
+- Multiple instruction types: compression, decompression, Q&A, concept explanation
+- Domain-aware keyword extraction and context generation
+- Automatic document chunking with SpaCy
+
+### 📊 **Versioned Management**
+- Semantic versioning (MAJOR.MINOR.PATCH) with change tracking
+- Incremental document updates without full regeneration
+- Complete version history and migration support
+- Backward compatibility validation
+
+### 🔬 **Cross-Model Testing**
+- Test any LLM against existing fingerprints
+- Separate test execution from fingerprint generation
+- Comprehensive compatibility scoring and drift analysis
+- Baseline model comparison and trending
+
+### 📈 **Advanced Analytics**
+- Strict mode: Exact matching for deterministic validation
+- Fuzzy mode: Semantic similarity and LLM-as-a-judge evaluation
+- Error pattern classification and root cause analysis
+- Domain-specific performance recommendations
+
+### 🛠️ **Production Ready**
+- Full async/await implementation for scalability
+- Comprehensive logging and error handling
+- Portable workspace structure for team collaboration
+- Complete model provenance and audit trails
+
+## 📁 Fingerprint Structure
+
+```
+domain_fingerprint_v2.1.0/
+├── fingerprint_manifest.json      # Core metadata + versioning
+├── raw_documents/
+│   ├── v1.0.0/                    # Original documents
+│   ├── v2.0.0/                    # Added documents
+│   └── v2.1.0/                    # Latest version
+├── processed/                      # Chunked and analyzed data
+├── datasets/                       # Generated instruction datasets
+│   └── v2.1.0/
+│       ├── compression/
+│       ├── decompression/
+│       ├── qa/
+│       └── concept_explanation/
+├── baselines/                      # Original model responses
+│   ├── gpt-4-1106-preview/
+│   └── claude-3-sonnet/
+└── metadata/                       # Version history and updates
+```
+
+## 🎯 Use Cases
+
+### Research & Development
+- **Model Evaluation**: Systematically compare LLM performance across domains
+- **Drift Detection**: Monitor model degradation over time and versions
+- **Domain Adaptation**: Measure how well models adapt to specific domains
+- **Benchmark Creation**: Create standardized evaluation datasets
+
+### Enterprise & Production
+- **Model Selection**: Choose optimal models for specific business domains
+- **Quality Assurance**: Continuous testing of model updates and changes
+- **Compliance**: Track model behavior for regulatory requirements
+- **Cost Optimization**: Compare model performance vs. cost trade-offs
+
+## 📚 Documentation
+
+- **[Getting Started Guide](./docs/getting-started.md)** - Detailed setup and first steps
+- **[API Reference](./docs/api-reference.md)** - Complete Python API documentation
+- **[CLI Usage](./docs/cli-usage.md)** - Command-line interface guide
+- **[Fingerprint Management](./docs/fingerprint-management.md)** - Creating and updating fingerprints
+- **[Cross-Model Testing](./docs/cross-model-testing.md)** - Testing models against fingerprints
+- **[Architecture Overview](./docs/architecture.md)** - System design and components
+- **[Research Applications](./docs/research-guide.md)** - Academic and research usage
+- **[Contributing](./docs/contributing.md)** - How to contribute to the project
+
+## 🔧 Requirements
+
+- **Python**: 3.8+
+- **Dependencies**: OpenAI SDK, SpaCy, NumPy, Pydantic
+- **Optional**: Anthropic SDK for Claude models
+- **SpaCy Model**: `en_core_web_sm` for document processing
+
+## 📊 Example Results
+
+```python
+# Compatibility report example
+{
+  "summary": {
+    "total_models_tested": 5,
+    "average_compatibility": 0.847,
+    "best_performing_model": "gpt-4-1106-preview",
+    "most_tested_version": "2.1.0"
+  },
+  "model_performance": {
+    "gpt-4": [{"compatibility_score": 0.92, "timestamp": "2024-01-15"}],
+    "claude-3-sonnet": [{"compatibility_score": 0.89, "timestamp": "2024-01-16"}],
+    "llama-2-70b": [{"compatibility_score": 0.78, "timestamp": "2024-01-17"}]
+  },
+  "recommendations": [
+    "✅ Recommended models for this domain: gpt-4, claude-3-sonnet",
+    "📊 llama-2-70b shows moderate compatibility - consider fine-tuning"
+  ]
+}
+```
+
+## 🤝 Contributing
+
+We welcome contributions! Please see our [Contributing Guide](./docs/contributing.md) for details on:
+
+- Setting up the development environment
+- Running tests and linting
+- Submitting pull requests
+- Code style and conventions
+
+## 📜 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🏆 Citation
+
+If you use Decomp in your research, please cite:
+
+```bibtex
+@software{decomp_2024,
+  title={Decomp: Domain-Specific LLM Fingerprinting},
+  author={Dipankar Sarkar},
+  year={2024},
+  url={https://github.com/your-repo/decomp}
+}
+```
+
+## 🆘 Support
+
+- **Documentation**: Check the [docs/](./docs/) directory for comprehensive guides
+- **Issues**: Report bugs and request features on [GitHub Issues](https://github.com/your-repo/decomp/issues)
+- **Discussions**: Join community discussions on [GitHub Discussions](https://github.com/your-repo/decomp/discussions)
+
+---
+
+**Built with ❤️ for the LLM research and development community**

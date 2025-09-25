@@ -1,0 +1,500 @@
+# CLI Usage Guide
+
+Decomp provides a comprehensive command-line interface for creating fingerprints and running compatibility tests.
+
+## Installation & Setup
+
+```bash
+# Install Decomp
+pip install decomp
+
+# Install SpaCy model
+python -m spacy download en_core_web_sm
+
+# Verify installation
+decomp --help
+```
+
+## Core Commands
+
+### `decomp create-workspace`
+
+Create a new model workspace (legacy command - use fingerprint commands for new projects).
+
+```bash
+decomp create-workspace \\
+  --name "my_model" \\
+  --workspace-path ./my_model_workspace \\
+  --description "My model evaluation workspace"
+```
+
+### `decomp generate-dataset`
+
+Generate instruction datasets from documents.
+
+```bash
+decomp generate-dataset \\
+  --workspace-path ./my_workspace \\
+  --document-path ./docs/manual.txt \\
+  --dataset-name regression_v1 \\
+  --model gpt-3.5-turbo \\
+  --api-key $OPENAI_API_KEY \\
+  --compression-prompt "Create a brief summary of this technical documentation" \\
+  --decompression-prompt "Expand this summary into a detailed explanation"
+```
+
+**Parameters:**
+- `--workspace-path` (required): Path to workspace directory
+- `--document-path` (required): Path to source document
+- `--dataset-name` (required): Name for the new dataset
+- `--model` (required): Model to use for generation
+- `--api-key` (required): API key for the provider
+- `--compression-prompt`: Custom prompt for compression tasks
+- `--decompression-prompt`: Custom prompt for decompression tasks
+
+### `decomp run-test`
+
+Run regression testing on a dataset.
+
+```bash
+decomp run-test \\
+  --workspace-path ./my_workspace \\
+  --dataset-name regression_v1 \\
+  --mode strict \\
+  --model gpt-4 \\
+  --api-key $OPENAI_API_KEY \\
+  --provider-url https://api.openai.com/v1
+```
+
+**Parameters:**
+- `--workspace-path` (required): Path to workspace directory
+- `--dataset-name` (required): Name of dataset to test
+- `--mode` (required): Testing mode (`strict` or `fuzzy`)
+- `--model` (required): Model to test
+- `--api-key` (required): API key for the provider
+- `--provider-url` (required): Provider API URL
+
+### `decomp list-datasets`
+
+List all datasets in a workspace.
+
+```bash
+decomp list-datasets --workspace-path ./my_workspace
+```
+
+## Environment Variables
+
+Set up environment variables for convenience:
+
+```bash
+# Create .env file
+cat > .env << EOF
+OPENAI_API_KEY=your_openai_key_here
+ANTHROPIC_API_KEY=your_anthropic_key_here
+REPLICATE_API_TOKEN=your_replicate_key_here
+EOF
+
+# Load environment variables
+export $(cat .env | xargs)
+
+# Use in commands
+decomp generate-dataset \\
+  --workspace-path ./workspace \\
+  --document-path ./doc.txt \\
+  --dataset-name test_v1 \\
+  --model gpt-4 \\
+  --api-key $OPENAI_API_KEY
+```
+
+## Practical Examples
+
+### Complete Workflow Example
+
+```bash
+#!/bin/bash
+
+# Set up environment
+export OPENAI_API_KEY="your-key-here"
+export WORKSPACE_PATH="./legal_domain_workspace"
+export DOCS_PATH="./legal_documents"
+
+# 1. Create workspace
+echo "📁 Creating workspace..."
+decomp create-workspace \\
+  --name "legal_domain" \\
+  --workspace-path $WORKSPACE_PATH \\
+  --description "Legal domain evaluation workspace"
+
+# 2. Generate datasets from multiple documents
+echo "📝 Generating datasets..."
+for doc in $DOCS_PATH/*.pdf; do
+  basename=$(basename "$doc" .pdf)
+  decomp generate-dataset \\
+    --workspace-path $WORKSPACE_PATH \\
+    --document-path "$doc" \\
+    --dataset-name "legal_${basename}" \\
+    --model gpt-4 \\
+    --api-key $OPENAI_API_KEY \\
+    --compression-prompt "Summarize this legal document highlighting key clauses" \\
+    --decompression-prompt "Expand this legal summary with detailed analysis"
+done
+
+# 3. List generated datasets
+echo "📋 Available datasets:"
+decomp list-datasets --workspace-path $WORKSPACE_PATH
+
+# 4. Test different models
+models=("gpt-4" "gpt-3.5-turbo" "claude-3-sonnet")
+for model in "${models[@]}"; do
+  echo "🧪 Testing $model..."
+
+  # Strict mode test
+  decomp run-test \\
+    --workspace-path $WORKSPACE_PATH \\
+    --dataset-name legal_contract \\
+    --mode strict \\
+    --model $model \\
+    --api-key $OPENAI_API_KEY \\
+    --provider-url https://api.openai.com/v1
+
+  # Fuzzy mode test
+  decomp run-test \\
+    --workspace-path $WORKSPACE_PATH \\
+    --dataset-name legal_contract \\
+    --mode fuzzy \\
+    --model $model \\
+    --api-key $OPENAI_API_KEY \\
+    --provider-url https://api.openai.com/v1
+done
+
+echo "✅ Workflow complete!"
+```
+
+### Batch Processing Script
+
+```bash
+#!/bin/bash
+
+# Batch process multiple domains
+declare -A domains=(
+  ["technical"]="./docs/technical"
+  ["legal"]="./docs/legal"
+  ["medical"]="./docs/medical"
+)
+
+for domain in "${!domains[@]}"; do
+  docs_path="${domains[$domain]}"
+  workspace_path="./workspaces/${domain}_workspace"
+
+  echo "🏗️ Processing $domain domain..."
+
+  # Create workspace
+  decomp create-workspace \\
+    --name "${domain}_domain" \\
+    --workspace-path "$workspace_path"
+
+  # Process all documents in domain
+  for doc in "$docs_path"/*; do
+    if [[ -f "$doc" ]]; then
+      filename=$(basename "$doc")
+      dataset_name="${domain}_$(echo $filename | sed 's/\\.[^.]*$//')"
+
+      echo "📄 Processing $filename -> $dataset_name"
+
+      decomp generate-dataset \\
+        --workspace-path "$workspace_path" \\
+        --document-path "$doc" \\
+        --dataset-name "$dataset_name" \\
+        --model gpt-3.5-turbo \\
+        --api-key $OPENAI_API_KEY
+    fi
+  done
+
+  echo "✅ $domain domain complete"
+done
+```
+
+### Multi-Provider Testing
+
+```bash
+#!/bin/bash
+
+# Test against multiple providers
+declare -A providers=(
+  ["openai_gpt4"]="gpt-4|$OPENAI_API_KEY|https://api.openai.com/v1"
+  ["openai_gpt35"]="gpt-3.5-turbo|$OPENAI_API_KEY|https://api.openai.com/v1"
+  ["anthropic_opus"]="claude-3-opus-20240229|$ANTHROPIC_API_KEY|https://api.anthropic.com"
+  ["anthropic_sonnet"]="claude-3-sonnet-20240229|$ANTHROPIC_API_KEY|https://api.anthropic.com"
+)
+
+WORKSPACE="./test_workspace"
+DATASET="test_dataset_v1"
+
+for provider_name in "${!providers[@]}"; do
+  IFS='|' read -r model api_key url <<< "${providers[$provider_name]}"
+
+  echo "🧪 Testing $provider_name ($model)..."
+
+  # Run both test modes
+  for mode in "strict" "fuzzy"; do
+    echo "  📊 Running $mode mode..."
+
+    decomp run-test \\
+      --workspace-path "$WORKSPACE" \\
+      --dataset-name "$DATASET" \\
+      --mode "$mode" \\
+      --model "$model" \\
+      --api-key "$api_key" \\
+      --provider-url "$url" \\
+      > "results/${provider_name}_${mode}_$(date +%Y%m%d).log" 2>&1
+  done
+
+  echo "✅ $provider_name complete"
+done
+
+echo "📈 All provider tests complete. Check results/ directory."
+```
+
+## Advanced Usage
+
+### Custom Configuration Files
+
+Create configuration files for complex setups:
+
+```bash
+# config.json
+{
+  "workspaces": {
+    "legal": {
+      "path": "./workspaces/legal",
+      "models": ["gpt-4", "claude-3-opus"],
+      "chunk_size": 1500,
+      "overlap": 200
+    },
+    "technical": {
+      "path": "./workspaces/technical",
+      "models": ["gpt-3.5-turbo", "claude-3-sonnet"],
+      "chunk_size": 1000,
+      "overlap": 100
+    }
+  },
+  "providers": {
+    "openai": {
+      "url": "https://api.openai.com/v1",
+      "key_env": "OPENAI_API_KEY"
+    },
+    "anthropic": {
+      "url": "https://api.anthropic.com",
+      "key_env": "ANTHROPIC_API_KEY"
+    }
+  }
+}
+```
+
+### Automated Testing Pipeline
+
+```bash
+#!/bin/bash
+
+# Continuous evaluation pipeline
+WORKSPACE="./production_workspace"
+DATASET="production_v1"
+RESULTS_DIR="./evaluation_results/$(date +%Y-%m-%d)"
+
+mkdir -p "$RESULTS_DIR"
+
+# Models to test regularly
+MODELS=("gpt-4" "gpt-3.5-turbo" "claude-3-opus" "claude-3-sonnet")
+
+echo "🚀 Starting automated evaluation pipeline..."
+echo "📅 Date: $(date)"
+echo "📁 Results directory: $RESULTS_DIR"
+
+for model in "${MODELS[@]}"; do
+  echo "🧪 Evaluating $model..."
+
+  # Determine provider settings
+  if [[ "$model" == "gpt"* ]]; then
+    api_key=$OPENAI_API_KEY
+    provider_url="https://api.openai.com/v1"
+  elif [[ "$model" == "claude"* ]]; then
+    api_key=$ANTHROPIC_API_KEY
+    provider_url="https://api.anthropic.com"
+  fi
+
+  # Run evaluation
+  timestamp=$(date +%H%M%S)
+  output_file="$RESULTS_DIR/${model}_${timestamp}.json"
+
+  decomp run-test \\
+    --workspace-path "$WORKSPACE" \\
+    --dataset-name "$DATASET" \\
+    --mode fuzzy \\
+    --model "$model" \\
+    --api-key "$api_key" \\
+    --provider-url "$provider_url" \\
+    > "$output_file" 2>&1
+
+  if [[ $? -eq 0 ]]; then
+    echo "✅ $model evaluation successful"
+  else
+    echo "❌ $model evaluation failed"
+  fi
+done
+
+# Generate summary report
+echo "📊 Generating summary report..."
+python -c "
+import json
+import glob
+import os
+from datetime import datetime
+
+results_dir = '$RESULTS_DIR'
+results = []
+
+for file_path in glob.glob(os.path.join(results_dir, '*.json')):
+    try:
+        with open(file_path, 'r') as f:
+            data = json.load(f)
+            results.append({
+                'model': os.path.basename(file_path).split('_')[0],
+                'timestamp': os.path.basename(file_path).split('_')[1].replace('.json', ''),
+                'score': data.get('compatibility_score', 0)
+            })
+    except Exception as e:
+        print(f'Error processing {file_path}: {e}')
+
+# Sort by score
+results.sort(key=lambda x: x['score'], reverse=True)
+
+print('📈 EVALUATION SUMMARY')
+print('=' * 50)
+for result in results:
+    print(f'{result[\"model\"]:<20} {result[\"score\"]:.3f}')
+
+# Save summary
+summary_file = os.path.join(results_dir, 'summary.json')
+with open(summary_file, 'w') as f:
+    json.dump(results, f, indent=2)
+
+print(f'\\n💾 Summary saved to: {summary_file}')
+"
+
+echo "🎉 Pipeline complete!"
+```
+
+## Troubleshooting
+
+### Common Issues
+
+**Command Not Found**
+```bash
+# Ensure decomp is installed
+pip list | grep decomp
+
+# If not found, reinstall
+pip install --force-reinstall decomp
+```
+
+**API Key Issues**
+```bash
+# Test API key
+curl -H "Authorization: Bearer $OPENAI_API_KEY" \\
+     https://api.openai.com/v1/models | head
+
+# Check environment variables
+echo "OpenAI Key: ${OPENAI_API_KEY:0:10}..."
+echo "Anthropic Key: ${ANTHROPIC_API_KEY:0:10}..."
+```
+
+**Workspace Issues**
+```bash
+# Check workspace structure
+find ./workspace -type f -name "*.json" | head -5
+
+# Verify permissions
+ls -la ./workspace
+```
+
+**Large Document Processing**
+```bash
+# For very large documents, increase chunk size
+decomp generate-dataset \\
+  --workspace-path ./workspace \\
+  --document-path ./large_doc.pdf \\
+  --dataset-name large_dataset \\
+  --model gpt-3.5-turbo \\
+  --api-key $OPENAI_API_KEY \\
+  --chunk-size 1500 \\      # Custom chunk size
+  --overlap 150             # Custom overlap
+```
+
+### Debug Mode
+
+Enable verbose logging for troubleshooting:
+
+```bash
+# Set debug environment
+export DECOMP_LOG_LEVEL=DEBUG
+
+# Run command with verbose output
+decomp run-test \\
+  --workspace-path ./workspace \\
+  --dataset-name test_dataset \\
+  --mode strict \\
+  --model gpt-4 \\
+  --api-key $OPENAI_API_KEY \\
+  --provider-url https://api.openai.com/v1 \\
+  --verbose
+```
+
+## Integration with CI/CD
+
+### GitHub Actions Example
+
+```yaml
+# .github/workflows/model-evaluation.yml
+name: Model Evaluation
+
+on:
+  schedule:
+    - cron: '0 9 * * *'  # Daily at 9 AM
+  workflow_dispatch:
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
+    - name: Install dependencies
+      run: |
+        pip install decomp
+        python -m spacy download en_core_web_sm
+
+    - name: Run evaluation
+      env:
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      run: |
+        decomp run-test \\
+          --workspace-path ./evaluation_workspace \\
+          --dataset-name production_v1 \\
+          --mode fuzzy \\
+          --model gpt-4 \\
+          --api-key $OPENAI_API_KEY \\
+          --provider-url https://api.openai.com/v1
+
+    - name: Upload results
+      uses: actions/upload-artifact@v3
+      with:
+        name: evaluation-results
+        path: ./evaluation_workspace/logs/
+```
+
+The CLI provides a powerful interface for automating model evaluation workflows. Combine with the Python API for maximum flexibility.

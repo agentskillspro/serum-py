@@ -1,9 +1,0 @@
-{
-  "name": "sample_workspace",
-  "version": "0.1.0",
-  "description": "Sample workspace for demonstrating Decomp regression testing",
-  "created_at": "2025-09-02T10:00:00",
-  "updated_at": "2025-09-02T10:00:00",
-  "models": [],
-  "datasets": []
-}
