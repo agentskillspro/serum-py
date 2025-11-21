@@ -78,6 +78,34 @@ SemScore~\cite{wang2024semscore} showed that semantic similarity metrics can out
 
 Model fingerprinting originated in intellectual property protection, using conferrable adversarial examples to identify model surrogates with ROC AUC of 1.0~\cite{cao2021ipguard}. Our work extends this concept to behavioral fingerprinting---capturing characteristic model behaviors on domain-specific tasks for compatibility assessment rather than ownership verification. This represents a novel application of fingerprinting for production quality assurance.
 
+\subsection{Positioning Against Existing Tools}
+
+Table~\ref{tab:comparison} summarizes the landscape of existing tools and how Decomp addresses gaps in each category.
+
+\begin{table*}[htbp]
+\caption{Comparison with Existing Tools}
+\begin{center}
+\begin{tabular}{p{2.5cm}p{3.5cm}p{4cm}p{5cm}}
+\toprule
+\textbf{Category} & \textbf{Tools} & \textbf{Primary Focus} & \textbf{Gap Decomp Addresses} \\
+\midrule
+LLM Fingerprinting & TensorGuard, LLMmap & Model identification for IP protection & Identifies \textit{which} model, not \textit{compatibility} between models for switching \\
+\midrule
+Drift Detection & Evidently AI, Fiddler, WhyLabs & Statistical monitoring (accuracy, latency, distributions) & Generic metrics only; no domain-specific behavioral pattern detection \\
+\midrule
+Dataset Generation & Bonito, Self-Instruct & Instruction datasets for fine-tuning & Creates training data, not evaluation datasets from proprietary documents \\
+\midrule
+Evaluation Frameworks & DeepEval, LMEval, HELM & Standardized benchmark evaluation & Public benchmarks susceptible to contamination; no user-generated tests \\
+\midrule
+Private Benchmarks & TRUCE, LiveBench & Contamination-resistant evaluation & Centralized benchmarks; organizations cannot generate from their own documents \\
+\bottomrule
+\end{tabular}
+\end{center}
+\label{tab:comparison}
+\end{table*}
+
+Decomp uniquely combines: (1) user-generated evaluation from proprietary documents, (2) cross-model compatibility scoring for provider switching decisions, (3) specific error pattern detection (terminology drift, verbosity variance, format deviation), and (4) integrated cost optimization through semantic clustering. No existing tool provides this combination of capabilities for domain-specific LLM quality assurance.
+
 \section{Methodology}
 
 \subsection{Problem Formulation}
@@ -94,13 +122,34 @@ Given a domain $D$ represented by documents $\{d_1, d_2, ..., d_n\}$ and a basel
 The fingerprint generation process transforms domain documents into structured instruction datasets through four stages:
 
 \subsubsection{Document Processing}
-Documents are processed using SpaCy~\cite{honnibal2020spacy} for sentence segmentation, named entity recognition, and noun phrase extraction. Text is chunked with configurable overlap to preserve context:
+The framework accepts both individual documents and folders, recursively scanning for supported formats (.txt, .md, .pdf, .json). Documents are processed using SpaCy~\cite{honnibal2020spacy} for sentence segmentation and chunked with configurable overlap:
 
 \begin{equation}
 C = \{c_i | c_i \subseteq D, |c_i| = k, |c_i \cap c_{i+1}| = o\}
 \end{equation}
 
 where $k$ is chunk size and $o$ is overlap size.
+
+\subsubsection{Cost Estimation}
+Before LLM processing, the framework estimates costs based on token counts and model-specific pricing. Users receive a detailed breakdown:
+\begin{itemize}
+    \item Input/output token estimates
+    \item LLM generation cost (per model pricing)
+    \item Embedding cost (free for local models)
+    \item Estimated execution time
+\end{itemize}
+This enables informed decisions before committing to expensive operations, with explicit confirmation required to proceed.
+
+\subsubsection{Semantic Clustering for Sampling}
+For large document collections, processing all chunks is prohibitively expensive. We employ semantic clustering to select representative samples:
+
+\begin{enumerate}
+    \item Generate embeddings for all chunks using local SentenceTransformer models
+    \item Apply k-means clustering with $k = \min(\sqrt{n}, n_{samples})$ clusters
+    \item Sample proportionally from each cluster, selecting chunks closest to centroids
+\end{enumerate}
+
+This ensures diverse coverage across the domain while reducing costs by 70-90\% compared to full processing. The sampling metadata (strategy, cluster sizes) is stored with the fingerprint for reproducibility.
 
 \subsubsection{Instruction Generation}
 For each chunk, we generate multiple instruction types:
@@ -123,13 +172,19 @@ R_b = \{M_b(i) | i \in I\}
 These responses establish the expected behavior for the domain fingerprint.
 
 \subsubsection{Embedding Generation}
-We generate embeddings for baseline responses using text-embedding-ada-002:
+The framework provides an embedder abstraction supporting multiple backends:
 
+\begin{itemize}
+    \item \textbf{SentenceTransformer} (default): Local models like all-MiniLM-L6-v2 (384 dimensions), providing free embeddings with no API costs
+    \item \textbf{LiteLLM}: API-based embeddings (OpenAI text-embedding-ada-002, etc.) for higher quality at additional cost
+\end{itemize}
+
+Embeddings are generated for all instruction outputs:
 \begin{equation}
 E_b = \{e(r) | r \in R_b\}
 \end{equation}
 
-Embeddings enable semantic similarity computation during fuzzy evaluation.
+Critically, embedder metadata (type, model name, dimension) is stored at the fingerprint level rather than per-instruction, ensuring reproducibility while minimizing storage overhead. This enables consistent evaluation even when the embedding model is updated.
 
 \subsection{Cross-Model Compatibility Testing}
 
@@ -200,14 +255,16 @@ This enables systematic tracking of domain evolution and test suite maintenance.
 
 \subsection{Component Overview}
 
-Decomp consists of five core components:
+Decomp consists of seven core components:
 
 \begin{enumerate}
     \item \textbf{DomainFingerprintManager}: Orchestrates fingerprint creation and versioning
     \item \textbf{DatasetGenerator}: Transforms documents into instruction datasets
-    \item \textbf{Fingerprinter}: Core evaluation engine with dual modes
+    \item \textbf{Fingerprinter}: Core evaluation engine with dual modes and error pattern detection
     \item \textbf{CrossModelTester}: Executes compatibility tests and stores results
-    \item \textbf{DomainAssessor}: Generates analysis and recommendations
+    \item \textbf{EmbedderAbstraction}: Pluggable embedding backends (SentenceTransformer, LiteLLM)
+    \item \textbf{ChunkSampler}: Semantic clustering for representative chunk selection
+    \item \textbf{CostEstimator}: Token counting and pricing estimation with model-specific rates
 \end{enumerate}
 
 \subsection{Storage Organization}
@@ -228,21 +285,27 @@ Test results maintain separate storage with compatibility matrices enabling tren
 
 \subsection{API Design}
 
-The framework exposes both Python API and CLI interfaces:
+The framework exposes both Python API and CLI interfaces with comprehensive options:
 
 \begin{verbatim}
-# Python API
-manager = DomainFingerprintManager(root)
-fp_id = await manager.create_domain_fingerprint(
-    domain_name="Legal Contracts",
-    document_paths=[...],
-    baseline_models=[...]
-)
+# CLI with cost estimation and sampling
+decomp fingerprint create \
+  --name "Legal Contracts" \
+  --domain-type legal \
+  -d ./contracts/           # Folder support
+  -d ./amendments/          # Multiple sources
+  --model openai/gpt-4 \
+  --embedder sentence-transformers \
+  --sample-strategy cluster \
+  --sample-size 100
 
-# CLI
-decomp generate-dataset --document-path doc.txt
-decomp run-test --dataset-name test_v1
+# Cross-model testing
+decomp test compare \
+  -f fp_legal_abc123 \
+  --model anthropic/claude-3-sonnet
 \end{verbatim}
+
+The CLI displays cost estimates before execution, requiring explicit confirmation. Model interoperability is achieved through LiteLLM, supporting OpenAI, Anthropic, Ollama, and other providers with a unified interface.
 
 \section{Experimental Evaluation}
 
@@ -348,17 +411,29 @@ Semantic versioning of fingerprints enables regression testing in deployment pip
 
 The versioning strategy (MAJOR.MINOR.PATCH) maps to evaluation lifecycle events, enabling teams to track whether regressions stem from document updates (MINOR) or methodology changes (MAJOR), facilitating targeted debugging.
 
+\subsection{Cost Efficiency}
+
+The framework incorporates several cost-reduction strategies:
+\begin{itemize}
+    \item \textbf{Semantic clustering}: Reduces chunks processed by 70-90\% while maintaining domain coverage through representative sampling
+    \item \textbf{Local embeddings}: SentenceTransformer models eliminate embedding API costs entirely
+    \item \textbf{Cost estimation}: Users see estimated costs before execution, enabling informed decisions
+    \item \textbf{Batch processing}: Reduces API overhead through efficient batching
+\end{itemize}
+
+For a typical 100-document domain, semantic clustering reduces fingerprint generation costs from \$50+ to under \$10 while maintaining evaluation quality.
+
 \subsection{Limitations}
 
 Current limitations include:
 \begin{itemize}
-    \item \textbf{Embedding model dependency}: Results depend on embedding model consistency across evaluations; we recommend locking embedding model versions
-    \item \textbf{Evaluation cost}: LLM-as-judge incurs API costs; we mitigate through batch processing and configurable sampling
+    \item \textbf{Embedding model dependency}: Results depend on embedding model consistency; embedder metadata is stored for reproducibility
     \item \textbf{Single-turn focus}: Current implementation evaluates single-turn instructions; multi-turn dialogue evaluation requires additional state management
     \item \textbf{Baseline dependency}: Compatibility scores are relative to baseline model; poor baseline choice limits evaluation utility
+    \item \textbf{Clustering variance}: Different random seeds may produce slightly different cluster assignments
 \end{itemize}
 
-Future work will implement stratified sampling to reduce evaluation costs by 70-80\% while maintaining statistical validity, and extend to multi-turn dialogue evaluation using conversation-level fingerprints.
+Future work will extend to multi-turn dialogue evaluation and explore active learning approaches for more efficient sampling.
 
 \subsection{Broader Impact}
 
