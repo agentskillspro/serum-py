@@ -44,10 +44,8 @@ dev = [
 decomp = "decomp.cli.main:main"
 
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.poetry]
-packages = [
-    { include = "decomp" }
-]
+[tool.hatch.build.targets.wheel]
+packages = ["decomp"]

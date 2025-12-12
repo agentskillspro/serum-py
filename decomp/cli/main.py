@@ -21,6 +21,7 @@ from ..workspace.manager import WorkspaceManager
 from ..embeddings.base import EmbedderType, get_embedder
 from ..utils.cost_estimator import CostEstimator, collect_documents, format_cost_estimate
 from ..utils.sampler import SamplingStrategy, ChunkSampler
+from .registry import registry as registry_group
 
 console = Console()
 
@@ -410,6 +411,10 @@ def list_models():
         "[dim]Set API keys: OPENAI_API_KEY, ANTHROPIC_API_KEY[/dim]",
         title="Litellm Models"
     ))
+
+
+# Register registry commands
+cli.add_command(registry_group)
 
 
 def main():

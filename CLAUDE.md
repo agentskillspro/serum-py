@@ -105,54 +105,59 @@ decomp/
 
 ### Setup and Installation
 ```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+# Install uv if not already installed
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Install in development mode
-pip install -e .
+# Sync project dependencies (creates .venv automatically)
+uv sync
 
-# Install development dependencies
-pip install -e ".[dev]"
+# Install with development dependencies
+uv sync --extra dev
 
 # Install SpaCy model (required dependency)
-python -m spacy download en_core_web_sm
+uv run python -m spacy download en_core_web_sm
+
+# Add a new dependency
+uv add <package-name>
+
+# Add a dev dependency
+uv add --dev <package-name>
 ```
 
 ### Testing
 ```bash
 # Run all tests
-pytest
+uv run pytest
 
 # Run specific test file
-pytest decomp/tests/test_helpers.py
+uv run pytest decomp/tests/test_helpers.py
 
 # Run with verbose output
-pytest -v
+uv run pytest -v
 
 # Run async tests
-pytest --asyncio-mode=auto
+uv run pytest --asyncio-mode=auto
 ```
 
 ### Code Quality
 ```bash
 # Format code
-black decomp/
+uv run black decomp/
 
 # Lint code
-flake8 decomp/
+uv run flake8 decomp/
 
 # Type checking (if mypy is added)
-mypy decomp/
+uv run mypy decomp/
 ```
 
 ### CLI Usage
 ```bash
 # Create workspace (legacy command)
-decomp create-workspace --name "test" --workspace-path ./test_workspace
+uv run decomp create-workspace --name "test" --workspace-path ./test_workspace
 
 # Generate dataset
-decomp generate-dataset \
+uv run decomp generate-dataset \
   --workspace-path ./workspace \
   --document-path ./doc.txt \
   --dataset-name test_v1 \
@@ -160,7 +165,7 @@ decomp generate-dataset \
   --api-key $OPENAI_API_KEY
 
 # Run compatibility test
-decomp run-test \
+uv run decomp run-test \
   --workspace-path ./workspace \
   --dataset-name test_v1 \
   --mode fuzzy \
@@ -169,7 +174,7 @@ decomp run-test \
   --provider-url https://api.openai.com/v1
 
 # List datasets
-decomp list-datasets --workspace-path ./workspace
+uv run decomp list-datasets --workspace-path ./workspace
 ```
 
 ## 📊 Data Models
@@ -285,13 +290,13 @@ new_version = await manager.update_fingerprint(
 ### Running Tests
 ```bash
 # Run all tests
-pytest
+uv run pytest
 
 # Run with coverage
-pytest --cov=decomp
+uv run pytest --cov=decomp
 
 # Run specific test
-pytest decomp/tests/test_helpers.py::test_cosine_similarity -v
+uv run pytest decomp/tests/test_helpers.py::test_cosine_similarity -v
 ```
 
 ## 🔌 API Dependencies
