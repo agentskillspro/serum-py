@@ -2,7 +2,23 @@
 
 This file provides comprehensive guidance for Claude Code instances working in this repository.
 
-## 🎯 Project Overview
+## 🎯 Project Goals
+
+**Primary Goal**: Enable domain-specific LLM evaluation without requiring ML expertise or massive datasets.
+
+**The Problem We Solve**:
+- Generic benchmarks (MMLU, HellaSwag) don't tell you if a model works for YOUR use case
+- Creating domain-specific evaluations is expensive and time-consuming
+- Model updates can silently break domain performance
+- No standardized way to compare models on specific domains
+
+**Key Value Propositions**:
+1. **Document → Benchmark**: Turn your actual documents into a reusable test suite
+2. **Test Any Model**: One fingerprint works with GPT-4, Claude, Llama, or any LLM
+3. **Track Over Time**: Detect drift when models update or fine-tuning changes behavior
+4. **Community Registry**: Use pre-built fingerprints from [decomp-registry](https://github.com/anthropics/decomp-registry)
+
+## Project Overview
 
 **Decomp** is a domain-specific LLM fingerprinting and compatibility testing framework. The core concept is:
 

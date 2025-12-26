@@ -1,20 +1,73 @@
 # Decomp
 
-Domain-specific LLM fingerprinting framework with versioning, provenance tracking, and cross-model compatibility testing.
+Domain-specific LLM fingerprinting and compatibility testing framework.
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## Overview
+## The Problem
 
-Decomp generates versioned domain fingerprints from documents that can be used to test LLM compatibility with specific domains. Create standardized fingerprints once, then test any model against them with full provenance tracking.
+**How do you know if an LLM truly understands your domain?**
 
-### Core Concepts
+Generic benchmarks don't tell you if a model can handle your legal contracts, medical records, or technical documentation. You need domain-specific evaluation—but creating these benchmarks is expensive and time-consuming.
 
-- **Domain Fingerprint**: Versioned, standardized dataset generated from domain documents
-- **Cross-Model Testing**: Test any LLM against existing fingerprints without regeneration
-- **Provenance Tracking**: Complete model lineage for dataset generation and testing
-- **Semantic Versioning**: MAJOR.MINOR.PATCH versioning with backward compatibility
+## The Solution
+
+Decomp creates **domain fingerprints**—standardized test suites generated from your actual documents. Create once, test any model, track performance over time.
+
+```
+Your Documents  →  Domain Fingerprint  →  Test Any Model
+   (PDFs, docs)      (versioned dataset)     (GPT-4, Claude, Llama, etc.)
+```
+
+## Why Decomp?
+
+| Challenge | Decomp Solution |
+|-----------|-----------------|
+| "Does GPT-4 understand our legal contracts?" | Create a legal fingerprint, test GPT-4, get a compatibility score |
+| "Which model is best for our medical notes?" | Test multiple models against the same fingerprint, compare scores |
+| "Did the model update break our use case?" | Re-run tests, detect drift automatically |
+| "We need reproducible evaluations" | Versioned fingerprints with full provenance tracking |
+
+## Quick Start
+
+### Option 1: Use Community Fingerprints (Fastest)
+
+```bash
+pip install decomp
+
+# Get pre-built fingerprints from the registry
+decomp registry sync
+decomp registry search "legal"
+decomp registry pull fp_legal_contracts --output ./fingerprints/
+
+# Test your model
+decomp run-test --fingerprint ./fingerprints/fp_legal_contracts --model gpt-4
+```
+
+### Option 2: Create Your Own Fingerprint
+
+```bash
+pip install decomp
+python -m spacy download en_core_web_sm
+
+# Create fingerprint from your documents
+decomp create-fingerprint \
+  --documents ./my-legal-docs/ \
+  --name "My Legal Contracts" \
+  --type legal \
+  --model gpt-4
+
+# Test any model against it
+decomp run-test --fingerprint ./fingerprints/my-legal --model claude-3-opus
+```
+
+## Core Concepts
+
+- **Domain Fingerprint**: Versioned test suite generated from domain documents
+- **Cross-Model Testing**: Test any LLM against existing fingerprints
+- **Provenance Tracking**: Complete audit trail for reproducibility
+- **Semantic Versioning**: MAJOR.MINOR.PATCH with backward compatibility
 
 ## Installation
 
