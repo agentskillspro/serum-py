@@ -1,5 +1,18 @@
 """
-Dataset generation module for creating instruction datasets from documents using litellm.
+Behavioral evaluation suite generation from domain documents.
+
+This module implements the Ideation stage of the behavioral evaluation pipeline,
+transforming domain documents into structured evaluation scenarios. It generates
+diverse instruction types to comprehensively assess model behavioral alignment:
+- Compression: Summarization and information condensation
+- Decompression: Expansion and elaboration
+- Question-Answer: Domain-specific Q&A pairs
+- Concept Explanation: Domain terminology and concept definitions
+
+Key concepts:
+- Evaluation Suite: Collection of instruction-response pairs for behavioral testing
+- Domain Keywords: Extracted terms for domain-aware evaluation generation
+- Chunking: Document segmentation for granular behavioral scenarios
 """
 import asyncio
 import logging
@@ -19,20 +32,33 @@ logger = logging.getLogger(__name__)
 
 
 class DatasetException(Exception):
-    """Custom exception for dataset generation errors."""
+    """Custom exception for behavioral evaluation suite generation errors."""
     pass
 
 
 class DatasetGenerator:
-    """Generator for creating instruction datasets from documents using litellm."""
+    """
+    Generator for creating behavioral evaluation suites from domain documents.
+
+    This class implements the Ideation stage of the behavioral evaluation pipeline,
+    processing domain documents to generate diverse evaluation scenarios. It creates
+    multiple instruction types to comprehensively assess model behavioral alignment:
+
+    - Compression: Tests summarization and information condensation
+    - Decompression: Tests expansion, elaboration, and detail generation
+    - Question-Answer: Tests domain-specific knowledge and reasoning
+    - Concept Explanation: Tests understanding of domain terminology
+
+    Uses SpaCy for intelligent document chunking and LLMs for scenario generation.
+    """
 
     def __init__(self, config: DatasetConfig, workspace_path: str):
         """
-        Initialize the dataset generator with configuration.
+        Initialize the behavioral evaluation suite generator.
 
         Args:
-            config: Configuration object for dataset generation
-            workspace_path: Path to the model workspace
+            config: Configuration for evaluation suite generation (model, chunking, etc.)
+            workspace_path: Path to the evaluation workspace
         """
         self.config = config
         self.workspace = WorkspaceManager(workspace_path)
@@ -54,18 +80,22 @@ class DatasetGenerator:
         domain_type: str = "general"
     ) -> str:
         """
-        Create instruction dataset from a document and save to workspace.
+        Create behavioral evaluation suite from a domain document.
+
+        Processes the document through chunking and generates diverse evaluation
+        scenarios for comprehensive behavioral assessment. The generated suite
+        includes compression, decompression, Q&A, and concept explanation tasks.
 
         Args:
-            document_path: Path to the source document
-            dataset_name: Name for the new dataset
-            compression_prompt: Prompt for compression tasks
-            decompression_prompt: Prompt for decompression tasks
-            include_domain_specific: Whether to include domain-specific instructions
-            domain_type: Type of domain (general, technical, legal, medical)
+            document_path: Path to the source domain document
+            dataset_name: Name for the behavioral evaluation suite
+            compression_prompt: Prompt template for compression evaluation tasks
+            decompression_prompt: Prompt template for expansion evaluation tasks
+            include_domain_specific: Whether to include Q&A and concept tasks
+            domain_type: Domain category (general, technical, legal, medical)
 
         Returns:
-            Name of the created dataset
+            Name of the created behavioral evaluation suite
         """
         run_id = str(uuid.uuid4())
         run_log = RunLog(
@@ -374,8 +404,9 @@ class DatasetGenerator:
                         "instruction_type": "question_answer",
                         "domain_keywords": keywords
                     })
-                except:
-                    pass
+                except (IndexError, ValueError) as e:
+                    # Skip malformed Q&A responses - LLM output doesn't match expected format
+                    logger.debug(f"Skipping malformed Q&A response: {e}")
 
             # Concept Explanation
             if keywords:

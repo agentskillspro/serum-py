@@ -1,5 +1,15 @@
 """
-Core fingerprinting service implementation with litellm support and error pattern detection.
+Core behavioral evaluation engine for LLM safety assessment.
+
+This module provides the primary evaluation mechanisms for assessing model behavioral
+alignment against expected domain behavior. It implements both strict (exact match)
+and fuzzy (semantic similarity) evaluation modes for comprehensive behavioral analysis.
+
+Key concepts:
+- Strict Mode: Deterministic evaluation using exact output matching
+- Fuzzy Mode: Semantic evaluation using embeddings and LLM-as-judge
+- Error Pattern Detection: Identifies behavioral drift patterns (terminology, verbosity, format)
+- Behavioral Metrics: Quantitative measures of alignment and consistency
 """
 import asyncio
 import logging
@@ -20,12 +30,20 @@ logger = logging.getLogger(__name__)
 
 
 class FingerprintException(Exception):
-    """Custom exception for fingerprinting service errors."""
+    """Custom exception for behavioral evaluation errors."""
     pass
 
 
 class ErrorPatternDetector:
-    """Detects specific error patterns in model responses."""
+    """
+    Detects behavioral drift patterns in model responses.
+
+    Analyzes differences between expected and actual model outputs to identify
+    specific patterns of behavioral deviation, including:
+    - Terminology drift: Changes in domain-specific language usage
+    - Verbosity variance: Significant length differences
+    - Format deviation: Structural/format changes in output
+    """
 
     def __init__(self, verbosity_threshold: float = 1.5):
         self.verbosity_threshold = verbosity_threshold
@@ -37,10 +55,15 @@ class ErrorPatternDetector:
         instruction_type: str = ""
     ) -> Dict[str, Any]:
         """
-        Detect error patterns between expected and actual responses.
+        Detect behavioral drift patterns between expected and actual responses.
+
+        Args:
+            expected: Expected response from behavioral fingerprint
+            actual: Actual response from model being evaluated
+            instruction_type: Type of instruction for context-aware detection
 
         Returns:
-            Dictionary with detected patterns and metrics
+            Dictionary with detected behavioral patterns and metrics
         """
         patterns = {
             "terminology_drift": self._check_terminology_drift(expected, actual),
@@ -154,15 +177,29 @@ class ErrorPatternDetector:
 
 
 class Fingerprinter:
-    """Main fingerprinting service with strict and fuzzy modes using litellm."""
+    """
+    Core behavioral evaluation engine with strict and fuzzy evaluation modes.
+
+    This class provides the primary mechanisms for assessing model behavioral
+    alignment against expected domain behavior. It supports two evaluation modes:
+
+    - Strict Mode: Uses temperature=0 for deterministic outputs and exact matching.
+      Best for validating precise behavioral requirements.
+
+    - Fuzzy Mode: Combines embedding similarity with LLM-as-judge for semantic
+      evaluation. Best for assessing behavioral consistency and understanding.
+
+    Both modes generate comprehensive behavioral reports including alignment scores,
+    drift patterns, and actionable recommendations for safety assessment.
+    """
 
     def __init__(self, config: Config, workspace_path: str):
         """
-        Initialize the fingerprinter with configuration.
+        Initialize the behavioral evaluation engine.
 
         Args:
-            config: Configuration object with model details
-            workspace_path: Path to the model workspace
+            config: Configuration object with model and API details
+            workspace_path: Path to the evaluation workspace
         """
         self.config = config
         self.workspace = WorkspaceManager(workspace_path)
@@ -179,8 +216,17 @@ class Fingerprinter:
 
     async def strict_mode(self, dataset_name: str) -> Dict[str, Any]:
         """
-        Run strict mode fingerprinting with direct matching.
-        Uses temperature 0 for deterministic results.
+        Run strict behavioral evaluation with exact output matching.
+
+        Uses temperature=0 for deterministic results and compares outputs
+        directly against expected behavioral responses. Best for validating
+        precise behavioral requirements where exact matches are expected.
+
+        Args:
+            dataset_name: Name of the behavioral evaluation suite to use
+
+        Returns:
+            Dict containing matches, behavioral drift report, and error patterns
         """
         run_id = str(uuid.uuid4())
         run_log = RunLog(
@@ -246,8 +292,17 @@ class Fingerprinter:
 
     async def fuzzy_mode(self, dataset_name: str) -> Dict[str, Any]:
         """
-        Run fuzzy mode fingerprinting with semantic matching.
-        Combines embeddings with LLM-as-judge for robust evaluation.
+        Run semantic behavioral evaluation with embedding similarity and LLM-as-judge.
+
+        Combines vector embeddings for semantic similarity with LLM-as-judge
+        for nuanced behavioral assessment. Best for evaluating behavioral
+        consistency where semantic equivalence matters more than exact matching.
+
+        Args:
+            dataset_name: Name of the behavioral evaluation suite to use
+
+        Returns:
+            Dict containing semantic matches, embeddings, judge results, and drift report
         """
         run_id = str(uuid.uuid4())
         run_log = RunLog(

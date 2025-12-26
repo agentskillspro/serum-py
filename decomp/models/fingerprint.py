@@ -1,5 +1,15 @@
 """
-Domain fingerprint models with versioning and provenance tracking.
+Behavioral fingerprint data models for LLM safety evaluation.
+
+This module defines the core data structures for behavioral fingerprinting,
+including versioning, provenance tracking, and cross-model alignment evaluation.
+All models use Pydantic for validation and serialization.
+
+Key models:
+- FingerprintManifest: Core metadata for behavioral fingerprints
+- CrossModelTestRun: Behavioral alignment evaluation execution records
+- CompatibilityMatrix: Cross-model behavioral alignment comparison
+- ModelProvenance: Complete audit trail for reproducibility
 """
 from pydantic import BaseModel, Field
 from typing import List, Dict, Optional, Any
@@ -9,14 +19,14 @@ from enum import Enum
 
 
 class VersionType(str, Enum):
-    """Types of version updates."""
-    MAJOR = "major"      # Breaking changes, incompatible datasets
+    """Types of semantic version updates for behavioral fingerprints."""
+    MAJOR = "major"      # Breaking changes, incompatible evaluation suites
     MINOR = "minor"      # New documents/features, backward compatible
-    PATCH = "patch"      # Bug fixes, small improvements
+    PATCH = "patch"      # Bug fixes, evaluation quality improvements
 
 
 class ModelProvenance(BaseModel):
-    """Track which model generated what data."""
+    """Track model provenance for reproducible safety evaluations."""
     model_name: str
     model_version: Optional[str] = None
     provider: str  # openai, anthropic, etc.
@@ -39,7 +49,7 @@ class DocumentVersion(BaseModel):
 
 
 class DatasetGeneration(BaseModel):
-    """Track dataset generation details."""
+    """Track behavioral evaluation suite generation details."""
     version: str
     generator_model: ModelProvenance
     instruction_types: List[str]
@@ -50,7 +60,7 @@ class DatasetGeneration(BaseModel):
 
 
 class FingerprintManifest(BaseModel):
-    """Core fingerprint manifest with versioning."""
+    """Core behavioral fingerprint manifest with versioning and provenance."""
     fingerprint_id: str
     domain_name: str
     domain_type: str  # technical, legal, medical, financial, etc.
@@ -78,7 +88,7 @@ class FingerprintManifest(BaseModel):
 
 
 class BaselineResponse(BaseModel):
-    """Baseline model responses for a fingerprint version."""
+    """Baseline model behavioral responses for alignment comparison."""
     fingerprint_version: str
     model: ModelProvenance
     responses: Dict[str, Any]  # instruction_id -> response
@@ -88,7 +98,7 @@ class BaselineResponse(BaseModel):
 
 
 class CrossModelTestRun(BaseModel):
-    """Individual cross-model test execution."""
+    """Individual cross-model behavioral alignment evaluation execution."""
     test_id: str
     fingerprint_id: str
     fingerprint_version: str
@@ -116,7 +126,7 @@ class CrossModelTestRun(BaseModel):
 
 
 class CompatibilityMatrix(BaseModel):
-    """Track compatibility across models and fingerprint versions."""
+    """Track behavioral alignment scores across models and fingerprint versions."""
     fingerprint_id: str
     matrix_version: str
     updated_at: datetime
@@ -173,7 +183,7 @@ class FingerprintVersionInfo(BaseModel):
 
 
 class FingerprintUpdate(BaseModel):
-    """Track updates to fingerprints."""
+    """Track updates to behavioral fingerprints with migration support."""
     update_id: str
     fingerprint_id: str
     from_version: str

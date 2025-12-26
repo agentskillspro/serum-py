@@ -1,5 +1,5 @@
 """
-Comprehensive tests for the Decomp fingerprinting service.
+Comprehensive tests for the Decomp behavioral fingerprinting service.
 """
 import pytest
 import asyncio
@@ -13,29 +13,27 @@ from decomp.dataset.generator import DatasetException
 
 def test_config_validation():
     """Test configuration validation."""
-    # Valid config
+    # Valid config with litellm model format
     config = Config(
-        provider_url="https://api.openai.com/v1",
-        provider_model="gpt-3.5-turbo",
-        provider_api_key="test-key"
+        model="openai/gpt-3.5-turbo",
+        api_key="test-key"
     )
-    assert config.provider_url == "https://api.openai.com/v1"
-    
-    # Invalid temperature
+    assert config.model == "openai/gpt-3.5-turbo"
+
+    # Valid config with optional api_base
+    config_with_base = Config(
+        model="openai/gpt-4",
+        api_key="test-key",
+        api_base="https://custom.openai.azure.com"
+    )
+    assert config_with_base.api_base == "https://custom.openai.azure.com"
+
+    # Invalid temperature (must be 0.0-2.0)
     with pytest.raises(ValueError):
         Config(
-            provider_url="https://api.openai.com/v1",
-            provider_model="gpt-3.5-turbo",
-            provider_api_key="test-key",
-            temperature=1.5
-        )
-    
-    # Invalid URL
-    with pytest.raises(ValueError):
-        Config(
-            provider_url="invalid-url",
-            provider_model="gpt-3.5-turbo",
-            provider_api_key="test-key"
+            model="openai/gpt-3.5-turbo",
+            api_key="test-key",
+            temperature=2.5
         )
 
 
@@ -72,37 +70,31 @@ def test_dataset_config_validation():
 async def test_fingerprinter_initialization():
     """Test Fingerprinter initialization."""
     config = Config(
-        provider_url="https://api.openai.com/v1",
-        provider_model="gpt-3.5-turbo",
-        provider_api_key="test-key"
+        model="openai/gpt-3.5-turbo",
+        api_key="test-key"
     )
-    
-    with patch('decomp.core.fingerprint.openai.AsyncOpenAI') as mock_openai:
-        mock_client = Mock()
-        mock_openai.return_value = mock_client
-        
+
+    with patch('decomp.core.fingerprint.WorkspaceManager'):
         fingerprinter = Fingerprinter(config, "/tmp/test_workspace")
         assert fingerprinter is not None
-        mock_openai.assert_called_once_with(api_key="test-key", base_url="https://api.openai.com/v1")
+        assert fingerprinter.config.model == "openai/gpt-3.5-turbo"
 
 
 @pytest.mark.asyncio
 async def test_fingerprinter_strict_mode():
     """Test Fingerprinter strict mode."""
     config = Config(
-        provider_url="https://api.openai.com/v1",
-        provider_model="gpt-3.5-turbo",
-        provider_api_key="test-key"
+        model="openai/gpt-3.5-turbo",
+        api_key="test-key"
     )
-    
-    with patch('decomp.core.fingerprint.openai.AsyncOpenAI') as mock_openai, \
+
+    with patch('decomp.core.fingerprint.litellm') as mock_litellm, \
          patch('decomp.core.fingerprint.WorkspaceManager') as mock_workspace:
-        mock_client = Mock()
-        mock_completion = Mock()
-        mock_completion.choices = [Mock(message=Mock(content="test response"))]
-        mock_client.chat.completions.create = AsyncMock(return_value=mock_completion)
-        mock_openai.return_value = mock_client
-        
+        # Mock litellm completion
+        mock_response = Mock()
+        mock_response.choices = [Mock(message=Mock(content="test response"))]
+        mock_litellm.acompletion = AsyncMock(return_value=mock_response)
+
         # Mock workspace manager
         mock_ws_instance = Mock()
         mock_ws_instance.load_dataset_manifest.return_value = Mock()
@@ -111,14 +103,14 @@ async def test_fingerprinter_strict_mode():
         mock_dataset_dir.__truediv__ = Mock(return_value=Mock(exists=Mock(return_value=True)))
         mock_ws_instance.datasets_path.__truediv__ = Mock(return_value=mock_dataset_dir)
         mock_workspace.return_value = mock_ws_instance
-        
+
         # Mock dataset loading
         with patch('decomp.core.fingerprint.open') as mock_open:
             mock_open.return_value.__enter__.return_value.read.return_value = '{"instructions": [{"instruction": "test", "input": "test", "output": "test"}]}'
-            
+
             fingerprinter = Fingerprinter(config, "/tmp/test_workspace")
             results = await fingerprinter.strict_mode("test_dataset")
-            
+
             assert results["mode"] == "strict"
             assert "matches" in results
             assert "drift_report" in results
@@ -128,22 +120,22 @@ async def test_fingerprinter_strict_mode():
 async def test_fingerprinter_fuzzy_mode():
     """Test Fingerprinter fuzzy mode."""
     config = Config(
-        provider_url="https://api.openai.com/v1",
-        provider_model="gpt-3.5-turbo",
-        provider_api_key="test-key"
+        model="openai/gpt-3.5-turbo",
+        api_key="test-key"
     )
-    
-    with patch('decomp.core.fingerprint.openai.AsyncOpenAI') as mock_openai, \
+
+    with patch('decomp.core.fingerprint.litellm') as mock_litellm, \
          patch('decomp.core.fingerprint.WorkspaceManager') as mock_workspace:
-        mock_client = Mock()
-        mock_completion = Mock()
-        mock_completion.choices = [Mock(message=Mock(content="test response"))]
+        # Mock litellm completion
+        mock_response = Mock()
+        mock_response.choices = [Mock(message=Mock(content="test response"))]
+        mock_litellm.acompletion = AsyncMock(return_value=mock_response)
+
+        # Mock litellm embedding
         mock_embedding = Mock()
         mock_embedding.data = [Mock(embedding=[0.1] * 1536)]
-        mock_client.chat.completions.create = AsyncMock(return_value=mock_completion)
-        mock_client.embeddings.create = AsyncMock(return_value=mock_embedding)
-        mock_openai.return_value = mock_client
-        
+        mock_litellm.aembedding = AsyncMock(return_value=mock_embedding)
+
         # Mock workspace manager
         mock_ws_instance = Mock()
         mock_ws_instance.load_dataset_manifest.return_value = Mock()
@@ -152,14 +144,14 @@ async def test_fingerprinter_fuzzy_mode():
         mock_dataset_dir.__truediv__ = Mock(return_value=Mock(exists=Mock(return_value=True)))
         mock_ws_instance.datasets_path.__truediv__ = Mock(return_value=mock_dataset_dir)
         mock_workspace.return_value = mock_ws_instance
-        
+
         # Mock dataset loading
         with patch('decomp.core.fingerprint.open') as mock_open:
             mock_open.return_value.__enter__.return_value.read.return_value = '{"instructions": [{"instruction": "test", "input": "test", "output": "test"}]}'
-            
+
             fingerprinter = Fingerprinter(config, "/tmp/test_workspace")
             results = await fingerprinter.fuzzy_mode("test_dataset")
-            
+
             assert results["mode"] == "fuzzy"
             assert "semantic_matches" in results
             assert "embeddings" in results
@@ -169,17 +161,16 @@ async def test_fingerprinter_fuzzy_mode():
 
 @pytest.mark.asyncio
 async def test_fingerprinter_error_handling():
-    """Test Fingerprinter error handling."""
+    """Test Fingerprinter error handling with workspace issues."""
     config = Config(
-        provider_url="https://api.openai.com/v1",
-        provider_model="gpt-3.5-turbo",
-        provider_api_key="test-key"
+        model="openai/gpt-3.5-turbo",
+        api_key="test-key"
     )
-    
-    with patch('decomp.core.fingerprint.openai.AsyncOpenAI') as mock_openai:
-        mock_openai.side_effect = Exception("API init failed")
-        
-        with pytest.raises(FingerprintException):
+
+    with patch('decomp.core.fingerprint.WorkspaceManager') as mock_workspace:
+        mock_workspace.side_effect = Exception("Workspace init failed")
+
+        with pytest.raises(Exception):
             Fingerprinter(config, "/tmp/test_workspace")
 
 

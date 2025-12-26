@@ -1,7 +1,15 @@
 """
-Registry integration commands for decomp CLI.
+Registry integration commands for behavioral fingerprint sharing.
 
-Allows interaction with decomp-registry for sharing and discovering fingerprints.
+This module provides CLI commands for interacting with the decomp-registry,
+enabling safety researchers and practitioners to share and discover behavioral
+fingerprints for domain-specific LLM evaluation.
+
+Key capabilities:
+- Sync: Clone/update the community registry locally
+- Search: Find behavioral fingerprints by domain, type, or tags
+- Pull: Download specific fingerprints for local evaluation
+- Push: Contribute behavioral fingerprints to the community
 """
 
 import os
@@ -61,9 +69,10 @@ def ensure_registry_available() -> bool:
 @click.group()
 def registry():
     """
-    Interact with the decomp fingerprint registry.
+    Interact with the community behavioral fingerprint registry.
 
-    Search, pull, and push fingerprints to share with the community.
+    Search, pull, and push behavioral fingerprints for domain-specific
+    LLM safety evaluation. Share your evaluation suites with the community.
     """
     pass
 
@@ -153,7 +162,7 @@ def sync_registry(force):
 @click.option("--tag", "-g", multiple=True, help="Filter by tag")
 @click.option("--limit", "-l", default=20, help="Number of results")
 def search_registry(query, domain_type, tag, limit):
-    """Search for fingerprints in the registry."""
+    """Search for behavioral fingerprints in the registry."""
     if not ensure_registry_available():
         return
 
@@ -187,7 +196,7 @@ def search_registry(query, domain_type, tag, limit):
 @click.option("--version", "-v", help="Specific version to pull")
 @click.option("--output", "-o", default="./fingerprints", help="Output directory")
 def pull_fingerprint(fingerprint_id, version, output):
-    """Pull a fingerprint from the registry."""
+    """Pull a behavioral fingerprint from the registry for local evaluation."""
     if not ensure_registry_available():
         return
 
@@ -232,7 +241,7 @@ def pull_fingerprint(fingerprint_id, version, output):
 @click.option("--version", "-v", default="1.0.0", help="Version")
 @click.option("--tags", help="Comma-separated tags")
 def push_fingerprint(fingerprint_path, name, domain_type, description, version, tags):
-    """Push a fingerprint to the registry."""
+    """Push a behavioral fingerprint to the registry for community sharing."""
     if not ensure_registry_available():
         return
 
@@ -274,7 +283,7 @@ def push_fingerprint(fingerprint_path, name, domain_type, description, version, 
 @registry.command("list")
 @click.option("--limit", "-l", default=20, help="Number of results")
 def list_registry(limit):
-    """List fingerprints in the registry."""
+    """List behavioral fingerprints in the registry."""
     if not ensure_registry_available():
         return
 
@@ -294,7 +303,7 @@ def list_registry(limit):
 @registry.command("info")
 @click.argument("fingerprint_id")
 def info_registry(fingerprint_id):
-    """Show fingerprint details from the registry."""
+    """Show behavioral fingerprint details from the registry."""
     if not ensure_registry_available():
         return
 

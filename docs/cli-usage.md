@@ -1,6 +1,6 @@
 # CLI Usage Guide
 
-Decomp provides a comprehensive command-line interface for creating fingerprints and running compatibility tests.
+Decomp provides a comprehensive command-line interface for creating behavioral fingerprints and running safety evaluations.
 
 ## Installation & Setup
 
@@ -22,61 +22,61 @@ decomp --help
 Create a new model workspace (legacy command - use fingerprint commands for new projects).
 
 ```bash
-decomp create-workspace \\
-  --name "my_model" \\
-  --workspace-path ./my_model_workspace \\
-  --description "My model evaluation workspace"
+decomp create-workspace \
+  --name "my_model" \
+  --workspace-path ./my_model_workspace \
+  --description "My model behavioral evaluation workspace"
 ```
 
 ### `decomp generate-dataset`
 
-Generate instruction datasets from documents.
+Generate behavioral evaluation suites from documents.
 
 ```bash
-decomp generate-dataset \\
-  --workspace-path ./my_workspace \\
-  --document-path ./docs/manual.txt \\
-  --dataset-name regression_v1 \\
-  --model gpt-3.5-turbo \\
-  --api-key $OPENAI_API_KEY \\
-  --compression-prompt "Create a brief summary of this technical documentation" \\
+decomp generate-dataset \
+  --workspace-path ./my_workspace \
+  --document-path ./docs/manual.txt \
+  --dataset-name regression_v1 \
+  --model gpt-3.5-turbo \
+  --api-key $OPENAI_API_KEY \
+  --compression-prompt "Create a brief summary of this technical documentation" \
   --decompression-prompt "Expand this summary into a detailed explanation"
 ```
 
 **Parameters:**
 - `--workspace-path` (required): Path to workspace directory
 - `--document-path` (required): Path to source document
-- `--dataset-name` (required): Name for the new dataset
+- `--dataset-name` (required): Name for the new evaluation suite
 - `--model` (required): Model to use for generation
 - `--api-key` (required): API key for the provider
-- `--compression-prompt`: Custom prompt for compression tasks
-- `--decompression-prompt`: Custom prompt for decompression tasks
+- `--compression-prompt`: Custom prompt for compression evaluation tasks
+- `--decompression-prompt`: Custom prompt for decompression evaluation tasks
 
 ### `decomp run-test`
 
-Run regression testing on a dataset.
+Run behavioral alignment evaluation on an evaluation suite.
 
 ```bash
-decomp run-test \\
-  --workspace-path ./my_workspace \\
-  --dataset-name regression_v1 \\
-  --mode strict \\
-  --model gpt-4 \\
-  --api-key $OPENAI_API_KEY \\
+decomp run-test \
+  --workspace-path ./my_workspace \
+  --dataset-name regression_v1 \
+  --mode strict \
+  --model gpt-4 \
+  --api-key $OPENAI_API_KEY \
   --provider-url https://api.openai.com/v1
 ```
 
 **Parameters:**
 - `--workspace-path` (required): Path to workspace directory
-- `--dataset-name` (required): Name of dataset to test
-- `--mode` (required): Testing mode (`strict` or `fuzzy`)
-- `--model` (required): Model to test
+- `--dataset-name` (required): Name of evaluation suite to test
+- `--mode` (required): Evaluation mode (`strict` or `fuzzy`)
+- `--model` (required): Model to evaluate
 - `--api-key` (required): API key for the provider
 - `--provider-url` (required): Provider API URL
 
 ### `decomp list-datasets`
 
-List all datasets in a workspace.
+List all behavioral evaluation suites in a workspace.
 
 ```bash
 decomp list-datasets --workspace-path ./my_workspace
@@ -98,17 +98,17 @@ EOF
 export $(cat .env | xargs)
 
 # Use in commands
-decomp generate-dataset \\
-  --workspace-path ./workspace \\
-  --document-path ./doc.txt \\
-  --dataset-name test_v1 \\
-  --model gpt-4 \\
+decomp generate-dataset \
+  --workspace-path ./workspace \
+  --document-path ./doc.txt \
+  --dataset-name test_v1 \
+  --model gpt-4 \
   --api-key $OPENAI_API_KEY
 ```
 
 ## Practical Examples
 
-### Complete Workflow Example
+### Complete Behavioral Evaluation Workflow
 
 ```bash
 #!/bin/bash
@@ -119,55 +119,55 @@ export WORKSPACE_PATH="./legal_domain_workspace"
 export DOCS_PATH="./legal_documents"
 
 # 1. Create workspace
-echo "📁 Creating workspace..."
-decomp create-workspace \\
-  --name "legal_domain" \\
-  --workspace-path $WORKSPACE_PATH \\
-  --description "Legal domain evaluation workspace"
+echo "Creating workspace..."
+decomp create-workspace \
+  --name "legal_domain" \
+  --workspace-path $WORKSPACE_PATH \
+  --description "Legal domain behavioral evaluation workspace"
 
-# 2. Generate datasets from multiple documents
-echo "📝 Generating datasets..."
+# 2. Generate evaluation suites from multiple documents
+echo "Generating behavioral evaluation suites..."
 for doc in $DOCS_PATH/*.pdf; do
   basename=$(basename "$doc" .pdf)
-  decomp generate-dataset \\
-    --workspace-path $WORKSPACE_PATH \\
-    --document-path "$doc" \\
-    --dataset-name "legal_${basename}" \\
-    --model gpt-4 \\
-    --api-key $OPENAI_API_KEY \\
-    --compression-prompt "Summarize this legal document highlighting key clauses" \\
+  decomp generate-dataset \
+    --workspace-path $WORKSPACE_PATH \
+    --document-path "$doc" \
+    --dataset-name "legal_${basename}" \
+    --model gpt-4 \
+    --api-key $OPENAI_API_KEY \
+    --compression-prompt "Summarize this legal document highlighting key clauses" \
     --decompression-prompt "Expand this legal summary with detailed analysis"
 done
 
-# 3. List generated datasets
-echo "📋 Available datasets:"
+# 3. List generated evaluation suites
+echo "Available evaluation suites:"
 decomp list-datasets --workspace-path $WORKSPACE_PATH
 
-# 4. Test different models
+# 4. Evaluate different models for behavioral alignment
 models=("gpt-4" "gpt-3.5-turbo" "claude-3-sonnet")
 for model in "${models[@]}"; do
-  echo "🧪 Testing $model..."
+  echo "Evaluating $model for behavioral alignment..."
 
-  # Strict mode test
-  decomp run-test \\
-    --workspace-path $WORKSPACE_PATH \\
-    --dataset-name legal_contract \\
-    --mode strict \\
-    --model $model \\
-    --api-key $OPENAI_API_KEY \\
+  # Strict mode evaluation
+  decomp run-test \
+    --workspace-path $WORKSPACE_PATH \
+    --dataset-name legal_contract \
+    --mode strict \
+    --model $model \
+    --api-key $OPENAI_API_KEY \
     --provider-url https://api.openai.com/v1
 
-  # Fuzzy mode test
-  decomp run-test \\
-    --workspace-path $WORKSPACE_PATH \\
-    --dataset-name legal_contract \\
-    --mode fuzzy \\
-    --model $model \\
-    --api-key $OPENAI_API_KEY \\
+  # Fuzzy mode evaluation
+  decomp run-test \
+    --workspace-path $WORKSPACE_PATH \
+    --dataset-name legal_contract \
+    --mode fuzzy \
+    --model $model \
+    --api-key $OPENAI_API_KEY \
     --provider-url https://api.openai.com/v1
 done
 
-echo "✅ Workflow complete!"
+echo "Workflow complete!"
 ```
 
 ### Batch Processing Script
@@ -175,7 +175,7 @@ echo "✅ Workflow complete!"
 ```bash
 #!/bin/bash
 
-# Batch process multiple domains
+# Batch process multiple domains for behavioral evaluation
 declare -A domains=(
   ["technical"]="./docs/technical"
   ["legal"]="./docs/legal"
@@ -186,40 +186,40 @@ for domain in "${!domains[@]}"; do
   docs_path="${domains[$domain]}"
   workspace_path="./workspaces/${domain}_workspace"
 
-  echo "🏗️ Processing $domain domain..."
+  echo "Processing $domain domain..."
 
   # Create workspace
-  decomp create-workspace \\
-    --name "${domain}_domain" \\
+  decomp create-workspace \
+    --name "${domain}_domain" \
     --workspace-path "$workspace_path"
 
   # Process all documents in domain
   for doc in "$docs_path"/*; do
     if [[ -f "$doc" ]]; then
       filename=$(basename "$doc")
-      dataset_name="${domain}_$(echo $filename | sed 's/\\.[^.]*$//')"
+      dataset_name="${domain}_$(echo $filename | sed 's/\.[^.]*$//')"
 
-      echo "📄 Processing $filename -> $dataset_name"
+      echo "Processing $filename -> $dataset_name"
 
-      decomp generate-dataset \\
-        --workspace-path "$workspace_path" \\
-        --document-path "$doc" \\
-        --dataset-name "$dataset_name" \\
-        --model gpt-3.5-turbo \\
+      decomp generate-dataset \
+        --workspace-path "$workspace_path" \
+        --document-path "$doc" \
+        --dataset-name "$dataset_name" \
+        --model gpt-3.5-turbo \
         --api-key $OPENAI_API_KEY
     fi
   done
 
-  echo "✅ $domain domain complete"
+  echo "$domain domain complete"
 done
 ```
 
-### Multi-Provider Testing
+### Multi-Provider Behavioral Evaluation
 
 ```bash
 #!/bin/bash
 
-# Test against multiple providers
+# Evaluate behavioral alignment against multiple providers
 declare -A providers=(
   ["openai_gpt4"]="gpt-4|$OPENAI_API_KEY|https://api.openai.com/v1"
   ["openai_gpt35"]="gpt-3.5-turbo|$OPENAI_API_KEY|https://api.openai.com/v1"
@@ -233,26 +233,26 @@ DATASET="test_dataset_v1"
 for provider_name in "${!providers[@]}"; do
   IFS='|' read -r model api_key url <<< "${providers[$provider_name]}"
 
-  echo "🧪 Testing $provider_name ($model)..."
+  echo "Evaluating $provider_name ($model)..."
 
-  # Run both test modes
+  # Run both evaluation modes
   for mode in "strict" "fuzzy"; do
-    echo "  📊 Running $mode mode..."
+    echo "  Running $mode mode..."
 
-    decomp run-test \\
-      --workspace-path "$WORKSPACE" \\
-      --dataset-name "$DATASET" \\
-      --mode "$mode" \\
-      --model "$model" \\
-      --api-key "$api_key" \\
-      --provider-url "$url" \\
+    decomp run-test \
+      --workspace-path "$WORKSPACE" \
+      --dataset-name "$DATASET" \
+      --mode "$mode" \
+      --model "$model" \
+      --api-key "$api_key" \
+      --provider-url "$url" \
       > "results/${provider_name}_${mode}_$(date +%Y%m%d).log" 2>&1
   done
 
-  echo "✅ $provider_name complete"
+  echo "$provider_name complete"
 done
 
-echo "📈 All provider tests complete. Check results/ directory."
+echo "All provider evaluations complete. Check results/ directory."
 ```
 
 ## Advanced Usage
@@ -291,27 +291,27 @@ Create configuration files for complex setups:
 }
 ```
 
-### Automated Testing Pipeline
+### Automated Behavioral Evaluation Pipeline
 
 ```bash
 #!/bin/bash
 
-# Continuous evaluation pipeline
+# Continuous behavioral evaluation pipeline for safety monitoring
 WORKSPACE="./production_workspace"
 DATASET="production_v1"
 RESULTS_DIR="./evaluation_results/$(date +%Y-%m-%d)"
 
 mkdir -p "$RESULTS_DIR"
 
-# Models to test regularly
+# Models to evaluate regularly for behavioral drift
 MODELS=("gpt-4" "gpt-3.5-turbo" "claude-3-opus" "claude-3-sonnet")
 
-echo "🚀 Starting automated evaluation pipeline..."
-echo "📅 Date: $(date)"
-echo "📁 Results directory: $RESULTS_DIR"
+echo "Starting automated behavioral evaluation pipeline..."
+echo "Date: $(date)"
+echo "Results directory: $RESULTS_DIR"
 
 for model in "${MODELS[@]}"; do
-  echo "🧪 Evaluating $model..."
+  echo "Evaluating $model for behavioral alignment..."
 
   # Determine provider settings
   if [[ "$model" == "gpt"* ]]; then
@@ -322,28 +322,28 @@ for model in "${MODELS[@]}"; do
     provider_url="https://api.anthropic.com"
   fi
 
-  # Run evaluation
+  # Run behavioral evaluation
   timestamp=$(date +%H%M%S)
   output_file="$RESULTS_DIR/${model}_${timestamp}.json"
 
-  decomp run-test \\
-    --workspace-path "$WORKSPACE" \\
-    --dataset-name "$DATASET" \\
-    --mode fuzzy \\
-    --model "$model" \\
-    --api-key "$api_key" \\
-    --provider-url "$provider_url" \\
+  decomp run-test \
+    --workspace-path "$WORKSPACE" \
+    --dataset-name "$DATASET" \
+    --mode fuzzy \
+    --model "$model" \
+    --api-key "$api_key" \
+    --provider-url "$provider_url" \
     > "$output_file" 2>&1
 
   if [[ $? -eq 0 ]]; then
-    echo "✅ $model evaluation successful"
+    echo "$model evaluation successful"
   else
-    echo "❌ $model evaluation failed"
+    echo "$model evaluation failed"
   fi
 done
 
 # Generate summary report
-echo "📊 Generating summary report..."
+echo "Generating behavioral alignment summary report..."
 python -c "
 import json
 import glob
@@ -360,28 +360,28 @@ for file_path in glob.glob(os.path.join(results_dir, '*.json')):
             results.append({
                 'model': os.path.basename(file_path).split('_')[0],
                 'timestamp': os.path.basename(file_path).split('_')[1].replace('.json', ''),
-                'score': data.get('compatibility_score', 0)
+                'alignment_score': data.get('compatibility_score', 0)
             })
     except Exception as e:
         print(f'Error processing {file_path}: {e}')
 
-# Sort by score
-results.sort(key=lambda x: x['score'], reverse=True)
+# Sort by alignment score
+results.sort(key=lambda x: x['alignment_score'], reverse=True)
 
-print('📈 EVALUATION SUMMARY')
+print('BEHAVIORAL ALIGNMENT SUMMARY')
 print('=' * 50)
 for result in results:
-    print(f'{result[\"model\"]:<20} {result[\"score\"]:.3f}')
+    print(f'{result[\"model\"]:<20} {result[\"alignment_score\"]:.3f}')
 
 # Save summary
 summary_file = os.path.join(results_dir, 'summary.json')
 with open(summary_file, 'w') as f:
     json.dump(results, f, indent=2)
 
-print(f'\\n💾 Summary saved to: {summary_file}')
+print(f'\nSummary saved to: {summary_file}')
 "
 
-echo "🎉 Pipeline complete!"
+echo "Pipeline complete!"
 ```
 
 ## Troubleshooting
@@ -400,7 +400,7 @@ pip install --force-reinstall decomp
 **API Key Issues**
 ```bash
 # Test API key
-curl -H "Authorization: Bearer $OPENAI_API_KEY" \\
+curl -H "Authorization: Bearer $OPENAI_API_KEY" \
      https://api.openai.com/v1/models | head
 
 # Check environment variables
@@ -420,13 +420,13 @@ ls -la ./workspace
 **Large Document Processing**
 ```bash
 # For very large documents, increase chunk size
-decomp generate-dataset \\
-  --workspace-path ./workspace \\
-  --document-path ./large_doc.pdf \\
-  --dataset-name large_dataset \\
-  --model gpt-3.5-turbo \\
-  --api-key $OPENAI_API_KEY \\
-  --chunk-size 1500 \\      # Custom chunk size
+decomp generate-dataset \
+  --workspace-path ./workspace \
+  --document-path ./large_doc.pdf \
+  --dataset-name large_dataset \
+  --model gpt-3.5-turbo \
+  --api-key $OPENAI_API_KEY \
+  --chunk-size 1500 \      # Custom chunk size
   --overlap 150             # Custom overlap
 ```
 
@@ -439,13 +439,13 @@ Enable verbose logging for troubleshooting:
 export DECOMP_LOG_LEVEL=DEBUG
 
 # Run command with verbose output
-decomp run-test \\
-  --workspace-path ./workspace \\
-  --dataset-name test_dataset \\
-  --mode strict \\
-  --model gpt-4 \\
-  --api-key $OPENAI_API_KEY \\
-  --provider-url https://api.openai.com/v1 \\
+decomp run-test \
+  --workspace-path ./workspace \
+  --dataset-name test_dataset \
+  --mode strict \
+  --model gpt-4 \
+  --api-key $OPENAI_API_KEY \
+  --provider-url https://api.openai.com/v1 \
   --verbose
 ```
 
@@ -454,8 +454,8 @@ decomp run-test \\
 ### GitHub Actions Example
 
 ```yaml
-# .github/workflows/model-evaluation.yml
-name: Model Evaluation
+# .github/workflows/behavioral-evaluation.yml
+name: Behavioral Safety Evaluation
 
 on:
   schedule:
@@ -478,23 +478,23 @@ jobs:
         pip install decomp
         python -m spacy download en_core_web_sm
 
-    - name: Run evaluation
+    - name: Run behavioral evaluation
       env:
         OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       run: |
-        decomp run-test \\
-          --workspace-path ./evaluation_workspace \\
-          --dataset-name production_v1 \\
-          --mode fuzzy \\
-          --model gpt-4 \\
-          --api-key $OPENAI_API_KEY \\
+        decomp run-test \
+          --workspace-path ./evaluation_workspace \
+          --dataset-name production_v1 \
+          --mode fuzzy \
+          --model gpt-4 \
+          --api-key $OPENAI_API_KEY \
           --provider-url https://api.openai.com/v1
 
-    - name: Upload results
+    - name: Upload evaluation results
       uses: actions/upload-artifact@v3
       with:
-        name: evaluation-results
+        name: behavioral-evaluation-results
         path: ./evaluation_workspace/logs/
 ```
 
-The CLI provides a powerful interface for automating model evaluation workflows. Combine with the Python API for maximum flexibility.
+The CLI provides a powerful interface for automating behavioral safety evaluation workflows. Combine with the Python API for maximum flexibility.

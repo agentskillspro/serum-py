@@ -1,5 +1,17 @@
 """
-Domain-specific assessment module for comprehensive LLM fingerprinting.
+Comprehensive behavioral assessment framework for domain-specific LLM safety evaluation.
+
+This module provides the Judgment stage of the behavioral evaluation pipeline,
+analyzing evaluation results to produce actionable safety insights. It performs:
+- Instruction-type breakdown analysis
+- Behavioral consistency scoring
+- Drift pattern identification
+- Safety recommendation generation
+
+Key concepts:
+- Behavioral Consistency: Measure of response stability across evaluation scenarios
+- Drift Patterns: Systematic deviations from expected domain behavior
+- Assessment Levels: EXCELLENT, GOOD, MODERATE, POOR, CRITICAL
 """
 import asyncio
 import logging
@@ -19,7 +31,12 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class AssessmentResult:
-    """Result of a domain-specific assessment."""
+    """
+    Result of behavioral assessment for a specific instruction type.
+
+    Contains metrics and analysis for evaluating model behavioral alignment
+    on a particular category of evaluation scenarios (e.g., compression, Q&A).
+    """
     instruction_type: str
     strict_accuracy: float
     semantic_similarity: float
@@ -32,7 +49,13 @@ class AssessmentResult:
 
 @dataclass
 class DomainAnalysis:
-    """Comprehensive domain analysis results."""
+    """
+    Comprehensive behavioral analysis results for safety evaluation.
+
+    Provides a complete picture of model behavioral alignment including
+    overall assessment, per-instruction-type breakdown, identified drift
+    patterns, and actionable safety recommendations.
+    """
     overall_assessment: str  # EXCELLENT, GOOD, MODERATE, POOR, CRITICAL
     domain_consistency: float
     instruction_type_breakdown: Dict[str, AssessmentResult]
@@ -42,10 +65,22 @@ class DomainAnalysis:
 
 
 class DomainAssessor:
-    """Comprehensive domain-specific assessment framework."""
+    """
+    Comprehensive behavioral assessment framework for LLM safety evaluation.
+
+    This class implements the Judgment stage of the behavioral evaluation pipeline,
+    analyzing results from strict and fuzzy evaluation modes to produce:
+    - Overall behavioral alignment assessment (EXCELLENT to CRITICAL)
+    - Per-instruction-type performance breakdown
+    - Behavioral drift pattern identification
+    - Actionable safety recommendations
+
+    The assessor weights different instruction types based on their importance
+    to domain behavioral requirements and generates confidence-adjusted scores.
+    """
 
     def __init__(self):
-        """Initialize the domain assessor."""
+        """Initialize the behavioral assessor with instruction type weights."""
         self.assessment_weights = {
             "compression": 0.3,
             "decompression": 0.3,
@@ -59,14 +94,21 @@ class DomainAssessor:
         dataset_metadata: Dict[str, Any]
     ) -> DomainAnalysis:
         """
-        Perform comprehensive domain-specific assessment.
+        Perform comprehensive behavioral safety assessment.
+
+        Analyzes results from behavioral evaluation modes to produce a complete
+        picture of model behavioral alignment, including:
+        - Per-instruction-type breakdown with accuracy and consistency metrics
+        - Identified behavioral drift patterns
+        - Overall alignment assessment with confidence scoring
+        - Actionable safety recommendations
 
         Args:
-            fingerprint_results: Results from strict and fuzzy mode fingerprinting
-            dataset_metadata: Metadata about the dataset including domain info
+            fingerprint_results: Results from strict and fuzzy evaluation modes
+            dataset_metadata: Metadata about the behavioral evaluation suite
 
         Returns:
-            Comprehensive domain analysis
+            Comprehensive behavioral analysis with safety recommendations
         """
         logger.info("Starting comprehensive domain assessment")
 

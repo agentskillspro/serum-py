@@ -1,5 +1,14 @@
 """
-Domain fingerprint generation and management with full versioning support.
+Behavioral fingerprint creation and management for domain-specific LLM safety evaluation.
+
+This module provides the core functionality for creating versioned behavioral fingerprints
+from domain documents. Behavioral fingerprints are standardized evaluation suites that
+capture expected domain behavior, enabling reproducible safety evaluations across models.
+
+Key concepts:
+- Behavioral Fingerprint: A versioned evaluation suite capturing expected domain behavior
+- Baseline Models: Reference models used to establish behavioral expectations
+- Provenance Tracking: Complete audit trail for reproducible safety evaluations
 """
 import asyncio
 import logging
@@ -23,14 +32,26 @@ logger = logging.getLogger(__name__)
 
 
 class DomainFingerprintManager:
-    """Manages domain fingerprint creation, versioning, and updates."""
+    """
+    Manages behavioral fingerprint lifecycle for domain-specific LLM safety evaluation.
+
+    This class orchestrates the creation, versioning, and updating of behavioral
+    fingerprints. Each fingerprint captures expected domain behavior through
+    evaluation suites that can be used to assess model behavioral alignment.
+
+    Follows a four-stage behavioral evaluation pipeline:
+    - Understanding: Document processing and behavioral requirement analysis
+    - Ideation: Generation of diverse behavioral evaluation scenarios
+    - Rollout: Baseline model response collection
+    - Judgment: Behavioral alignment scoring and drift detection
+    """
 
     def __init__(self, fingerprint_root: str):
         """
-        Initialize fingerprint manager.
+        Initialize the behavioral fingerprint manager.
 
         Args:
-            fingerprint_root: Root directory for all fingerprints
+            fingerprint_root: Root directory for all behavioral fingerprints
         """
         self.fingerprint_root = Path(fingerprint_root)
         self.fingerprint_root.mkdir(parents=True, exist_ok=True)
@@ -45,18 +66,24 @@ class DomainFingerprintManager:
         initial_version: str = "1.0.0"
     ) -> str:
         """
-        Create a new domain fingerprint with full versioning.
+        Create a new behavioral fingerprint with full versioning and provenance tracking.
+
+        This method orchestrates the complete behavioral fingerprint creation pipeline:
+        1. Process domain documents (Understanding stage)
+        2. Generate behavioral evaluation suites (Ideation stage)
+        3. Collect baseline model responses (Rollout stage)
+        4. Create versioned manifest with full provenance
 
         Args:
-            domain_name: Name of the domain
-            domain_type: Type of domain (technical, legal, etc.)
-            document_paths: Paths to source documents
-            generator_config: Configuration for dataset generation
-            baseline_models: List of models to generate baseline responses
-            initial_version: Starting version
+            domain_name: Human-readable name for the domain
+            domain_type: Type of domain (technical, legal, medical, etc.)
+            document_paths: Paths to source documents for behavioral extraction
+            generator_config: Configuration for evaluation suite generation
+            baseline_models: List of models to establish behavioral baselines
+            initial_version: Starting semantic version (default: 1.0.0)
 
         Returns:
-            Fingerprint ID
+            Unique fingerprint ID for future reference and evaluation
         """
         fingerprint_id = f"fp_{domain_name.lower().replace(' ', '_')}_{uuid.uuid4().hex[:8]}"
         fingerprint_path = self.fingerprint_root / fingerprint_id

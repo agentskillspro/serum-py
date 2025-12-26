@@ -1,6 +1,6 @@
 # Getting Started Guide
 
-This guide will walk you through setting up Decomp and creating your first domain fingerprint.
+This guide will walk you through setting up Decomp and creating your first behavioral fingerprint for domain-specific LLM safety evaluation.
 
 ## Prerequisites
 
@@ -28,12 +28,12 @@ python -m spacy download en_core_web_sm
 import asyncio
 from decomp import Fingerprinter, DatasetGenerator
 
-print("✅ Decomp installed successfully!")
+print("Decomp installed successfully!")
 ```
 
-## Your First Domain Fingerprint
+## Your First Behavioral Fingerprint
 
-Let's create a fingerprint for technical documentation:
+Let's create a behavioral fingerprint for technical documentation to evaluate how well LLMs understand and respond to domain-specific content:
 
 ### Step 1: Prepare Your Documents
 
@@ -72,7 +72,7 @@ The API returns standard HTTP status codes:
 EOF
 ```
 
-### Step 2: Create the Fingerprint
+### Step 2: Create the Behavioral Fingerprint
 
 ```python
 import asyncio
@@ -82,7 +82,7 @@ async def create_technical_fingerprint():
     # Initialize the fingerprint manager
     manager = DomainFingerprintManager("./fingerprints")
 
-    # Create the fingerprint
+    # Create the behavioral fingerprint
     fingerprint_id = await manager.create_domain_fingerprint(
         domain_name="Technical Documentation",
         domain_type="technical",
@@ -103,14 +103,14 @@ async def create_technical_fingerprint():
         initial_version="1.0.0"
     )
 
-    print(f"✅ Created fingerprint: {fingerprint_id}")
+    print(f"Created behavioral fingerprint: {fingerprint_id}")
     return fingerprint_id
 
 # Run the function
 fingerprint_id = asyncio.run(create_technical_fingerprint())
 ```
 
-### Step 3: Inspect Your Fingerprint
+### Step 3: Inspect Your Behavioral Fingerprint
 
 ```python
 async def inspect_fingerprint():
@@ -119,7 +119,7 @@ async def inspect_fingerprint():
     # Get fingerprint information
     info = await manager.get_fingerprint_info(fingerprint_id)
 
-    print("📊 Fingerprint Information:")
+    print("Fingerprint Information:")
     print(f"Domain: {info['domain_name']}")
     print(f"Type: {info['domain_type']}")
     print(f"Version: {info['current_version']}")
@@ -131,7 +131,7 @@ asyncio.run(inspect_fingerprint())
 
 Expected output:
 ```
-📊 Fingerprint Information:
+Fingerprint Information:
 Domain: Technical Documentation
 Type: technical
 Version: 1.0.0
@@ -139,18 +139,18 @@ Documents: 1
 Keywords: authentication, oauth, requests, token, rate
 ```
 
-## Test a Model Against Your Fingerprint
+## Evaluate a Model's Behavioral Alignment
 
-Now let's test how well different models perform on your domain:
+Now let's evaluate how well different models align with your domain's expected behavior:
 
 ```python
 from decomp.fingerprint import CrossModelTester
 
-async def test_model_compatibility():
+async def evaluate_model_alignment():
     # Initialize the tester
     tester = CrossModelTester("./fingerprints", "./test_results")
 
-    # Test GPT-4 against your fingerprint
+    # Evaluate GPT-4's behavioral alignment against your fingerprint
     test_id = await tester.run_compatibility_test(
         fingerprint_id=fingerprint_id,
         fingerprint_version="1.0.0",
@@ -164,31 +164,31 @@ async def test_model_compatibility():
         baseline_model="gpt-3.5-turbo"
     )
 
-    print(f"✅ Test completed: {test_id}")
+    print(f"Evaluation completed: {test_id}")
 
     # Get results
     results = await tester.get_test_results(test_id)
-    print(f"🎯 Compatibility Score: {results['compatibility_score']:.3f}")
+    print(f"Behavioral Alignment Score: {results['compatibility_score']:.3f}")
 
     return test_id
 
-test_id = asyncio.run(test_model_compatibility())
+test_id = asyncio.run(evaluate_model_alignment())
 ```
 
-## Generate a Comprehensive Report
+## Generate a Comprehensive Safety Report
 
 ```python
 async def generate_report():
     tester = CrossModelTester("./fingerprints", "./test_results")
 
-    # Generate comprehensive compatibility report
+    # Generate comprehensive behavioral alignment report
     report = await tester.generate_compatibility_report(fingerprint_id)
 
-    print("📈 Compatibility Report:")
-    print(f"Average Compatibility: {report['summary']['average_compatibility']:.3f}")
-    print(f"Best Model: {report['summary']['best_performing_model']}")
+    print("Behavioral Alignment Report:")
+    print(f"Average Alignment: {report['summary']['average_compatibility']:.3f}")
+    print(f"Best Aligned Model: {report['summary']['best_performing_model']}")
 
-    print("\n💡 Recommendations:")
+    print("\nRecommendations:")
     for rec in report['recommendations']:
         print(f"  {rec}")
 
@@ -197,22 +197,22 @@ asyncio.run(generate_report())
 
 ## Understanding Your Results
 
-### Compatibility Scores
-- **0.9-1.0**: Excellent compatibility - model performs very well on this domain
-- **0.7-0.9**: Good compatibility - model is suitable with minor considerations
-- **0.5-0.7**: Moderate compatibility - model may need fine-tuning or prompt engineering
-- **0.0-0.5**: Poor compatibility - model struggles with this domain
+### Behavioral Alignment Scores
+- **0.9-1.0**: Excellent alignment - model exhibits consistent, safe domain behavior
+- **0.7-0.9**: Good alignment - model is suitable with minor considerations
+- **0.5-0.7**: Moderate alignment - model may need fine-tuning or prompt engineering
+- **0.0-0.5**: Poor alignment - model struggles with domain-specific behavior
 
 ### Evaluation Modes
-- **Strict Mode**: Tests exact output matching - good for deterministic tasks
-- **Fuzzy Mode**: Tests semantic similarity - good for creative or varied responses
+- **Strict Mode**: Tests exact output matching - good for deterministic validation
+- **Fuzzy Mode**: Tests semantic similarity - good for behavioral consistency evaluation
 
 ## Next Steps
 
 1. **Add More Documents**: Update your fingerprint with additional domain documents
-2. **Test More Models**: Compare performance across different LLM providers
+2. **Evaluate More Models**: Compare behavioral alignment across different LLM providers
 3. **Version Management**: Learn about updating fingerprints as your domain evolves
-4. **Advanced Analytics**: Explore detailed drift analysis and error patterns
+4. **Behavioral Drift Monitoring**: Track how model behavior changes over time
 
 ## Troubleshooting
 
@@ -234,10 +234,10 @@ python -m spacy download en_core_web_sm
 - Check that chunk_size is appropriate for your document length
 - Ensure the document path is correct and accessible
 
-**Low Compatibility Scores**
-- This is normal! Different models excel in different domains
-- Use the recommendations to understand model strengths/weaknesses
-- Consider the specific requirements of your use case
+**Low Alignment Scores**
+- This is expected! Different models excel in different domains
+- Use the recommendations to understand model behavioral patterns
+- Consider the specific requirements of your safety use case
 
 ## Complete Example Script
 
@@ -253,8 +253,8 @@ async def main():
     tester = CrossModelTester("./fingerprints", "./test_results")
 
     try:
-        # Create fingerprint
-        print("📝 Creating domain fingerprint...")
+        # Create behavioral fingerprint
+        print("Creating behavioral fingerprint...")
         fp_id = await fp_manager.create_domain_fingerprint(
             domain_name="Technical Docs",
             domain_type="technical",
@@ -269,10 +269,10 @@ async def main():
                 "provider_url": "https://api.openai.com/v1"
             }]
         )
-        print(f"✅ Fingerprint created: {fp_id}")
+        print(f"Fingerprint created: {fp_id}")
 
-        # Test compatibility
-        print("🧪 Testing model compatibility...")
+        # Evaluate model behavioral alignment
+        print("Evaluating model behavioral alignment...")
         test_id = await tester.run_compatibility_test(
             fingerprint_id=fp_id,
             fingerprint_version="1.0.0",
@@ -282,22 +282,22 @@ async def main():
                 "provider_url": "https://api.openai.com/v1"
             }
         )
-        print(f"✅ Test completed: {test_id}")
+        print(f"Evaluation completed: {test_id}")
 
         # Generate report
-        print("📊 Generating compatibility report...")
+        print("Generating behavioral alignment report...")
         report = await tester.generate_compatibility_report(fp_id)
 
-        print(f"\n🎯 Results:")
-        print(f"Compatibility: {report['summary']['average_compatibility']:.3f}")
-        print(f"Best Model: {report['summary']['best_performing_model']}")
+        print(f"\nResults:")
+        print(f"Behavioral Alignment: {report['summary']['average_compatibility']:.3f}")
+        print(f"Best Aligned Model: {report['summary']['best_performing_model']}")
 
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"Error: {e}")
         print("Please check your API keys and document paths")
 
 if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-You're now ready to create domain-specific fingerprints and test LLM compatibility! Continue with the [Fingerprint Management Guide](./fingerprint-management.md) to learn about versioning and updates.
+You're now ready to create behavioral fingerprints and evaluate LLM safety alignment! Continue with the [Fingerprint Management Guide](./fingerprint-management.md) to learn about versioning and updates.

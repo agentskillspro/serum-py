@@ -1,5 +1,8 @@
 """
-Model for workspace directory structure and manifests.
+Workspace and evaluation suite data models for behavioral fingerprinting.
+
+This module defines data structures for managing evaluation workspaces,
+behavioral evaluation suite manifests, and execution run logs.
 """
 from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
@@ -8,7 +11,7 @@ from pathlib import Path
 
 
 class ModelManifest(BaseModel):
-    """Manifest for a model workspace."""
+    """Manifest for a behavioral evaluation workspace."""
     name: str
     version: str
     description: Optional[str] = None
@@ -19,7 +22,7 @@ class ModelManifest(BaseModel):
 
 
 class DatasetManifest(BaseModel):
-    """Manifest for a dataset."""
+    """Manifest for a behavioral evaluation suite."""
     name: str
     version: str
     description: Optional[str] = None
@@ -34,7 +37,7 @@ class DatasetManifest(BaseModel):
 
 
 class RunLog(BaseModel):
-    """Log entry for a dataset generation or fingerprinting run."""
+    """Log entry for evaluation suite generation or behavioral evaluation run."""
     run_id: str
     run_type: str  # "dataset_generation" or "fingerprinting"
     started_at: datetime
