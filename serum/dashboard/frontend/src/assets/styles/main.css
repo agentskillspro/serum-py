@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom component styles */
+@layer components {
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-colors duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-serum-600 text-white hover:bg-serum-700;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-200 text-gray-800 hover:bg-gray-300;
+  }
+
+  .card {
+    @apply bg-white rounded-lg shadow-md p-6;
+  }
+
+  .input {
+    @apply block w-full rounded-md border-gray-300 shadow-sm focus:border-serum-500 focus:ring-serum-500;
+  }
+
+  /* Assessment badges */
+  .badge-excellent {
+    @apply bg-assessment-excellent text-white;
+  }
+
+  .badge-good {
+    @apply bg-assessment-good text-white;
+  }
+
+  .badge-moderate {
+    @apply bg-assessment-moderate text-white;
+  }
+
+  .badge-poor {
+    @apply bg-assessment-poor text-white;
+  }
+
+  .badge-critical {
+    @apply bg-assessment-critical text-white;
+  }
+}

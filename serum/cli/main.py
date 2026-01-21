@@ -643,6 +643,114 @@ def export_lm_eval(fingerprint_path, output, version, name):
             console.print(f"\n[red]Error: {e}[/red]")
 
 
+@export.command("huggingface")
+@click.argument("fingerprint_path", type=click.Path(exists=True))
+@click.option("--repo", "-r", required=True,
+              help="HuggingFace repo ID (e.g., username/dataset-name)")
+@click.option("--version", "-v", help="Specific fingerprint version to push")
+@click.option("--private", is_flag=True, help="Create private repository")
+@click.option("--token", envvar="HF_TOKEN", help="HuggingFace API token")
+@click.option("--message", "-m", help="Commit message")
+@click.option("--create-pr", is_flag=True, help="Create PR instead of direct push")
+@click.option("--local-only", is_flag=True, help="Export locally without pushing")
+@click.option("--output", "-o", help="Output directory for local export")
+def export_huggingface(fingerprint_path, repo, version, private, token,
+                       message, create_pr, local_only, output):
+    """Push a behavioral fingerprint to HuggingFace Hub.
+
+    Exports the fingerprint as a HuggingFace dataset with:
+    - JSONL data files
+    - Dataset card (README.md)
+    - Fingerprint metadata
+
+    Examples:
+
+        # Push to HuggingFace Hub
+        serum export huggingface ./fingerprints/fp_legal_abc123 -r myuser/legal-eval
+
+        # Push as private dataset
+        serum export huggingface ./fingerprints/fp_legal_abc123 -r myuser/legal-eval --private
+
+        # Export locally first (for review)
+        serum export huggingface ./fingerprints/fp_legal_abc123 --local-only -o ./hf_export
+
+        # Create PR instead of direct push (for org repos)
+        serum export huggingface ./fingerprints/fp_legal_abc123 -r myorg/legal-eval --create-pr
+    """
+    try:
+        from ..export.hf_hub_exporter import HFHubExporter
+    except ImportError:
+        console.print("[red]Error: huggingface_hub not installed[/red]")
+        console.print("Install with: pip install 'serum[hf]'")
+        return
+
+    console.print(Panel.fit(
+        f"[bold blue]{'Exporting' if local_only else 'Pushing'} to HuggingFace[/bold blue]\n"
+        f"Source: {fingerprint_path}\n"
+        f"{'Output: ' + output if local_only else 'Repository: ' + repo}",
+        title="HuggingFace Export"
+    ))
+
+    exporter = HFHubExporter(token=token, verbose=True)
+
+    if local_only:
+        # Local export only
+        if not output:
+            output = "./hf_export"
+
+        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"),
+                     console=console) as progress:
+            task = progress.add_task("Exporting to HuggingFace format...", total=None)
+            try:
+                result = exporter.export(
+                    Path(fingerprint_path),
+                    Path(output),
+                    version=version,
+                )
+                progress.update(task, completed=True)
+
+                if result.success:
+                    console.print(f"\n[green]✓ Exported {result.task_count} instructions[/green]")
+                    console.print(f"  Files: {', '.join(result.files_created)}")
+                    console.print(f"  Output: {output}")
+                    console.print(f"\n[dim]Review and then push with:[/dim]")
+                    console.print(f"  huggingface-cli upload {repo} {output} --repo-type dataset")
+                else:
+                    console.print(f"\n[red]Export failed: {result.errors}[/red]")
+            except Exception as e:
+                console.print(f"\n[red]Error: {e}[/red]")
+    else:
+        # Push to Hub
+        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"),
+                     console=console) as progress:
+            task = progress.add_task("Pushing to HuggingFace Hub...", total=None)
+            try:
+                result = exporter.push_to_hub(
+                    fingerprint_path=Path(fingerprint_path),
+                    repo_id=repo,
+                    version=version,
+                    private=private,
+                    commit_message=message,
+                    create_pr=create_pr,
+                )
+                progress.update(task, completed=True)
+
+                if result.get("success"):
+                    console.print(f"\n[green]✓ Successfully pushed to HuggingFace Hub[/green]")
+                    console.print(f"  Repository: {result['repo_id']}")
+                    console.print(f"  URL: {result['repo_url']}")
+                    console.print(f"  Version: {result['version']}")
+                    console.print(f"  Instructions: {result['instruction_count']}")
+                    if private:
+                        console.print(f"  [dim]Visibility: Private[/dim]")
+                    if create_pr:
+                        console.print(f"\n[yellow]Pull request created for review[/yellow]")
+                else:
+                    console.print(f"\n[red]Push failed: {result.get('errors', ['Unknown error'])}[/red]")
+            except Exception as e:
+                console.print(f"\n[red]Error: {e}[/red]")
+
+
 @export.command("list-formats")
 def list_export_formats():
     """List available export formats."""
@@ -660,6 +768,11 @@ def list_export_formats():
         "lm-eval",
         "lm-evaluation-harness",
         "EleutherAI's academic benchmarking framework"
+    )
+    table.add_row(
+        "huggingface",
+        "HuggingFace Hub",
+        "Push as HF dataset for community sharing"
     )
 
     console.print(table)
@@ -813,6 +926,134 @@ def list_hf_presets():
 
     console.print(table)
     console.print("\n[dim]Use: serum from-hf <dataset_id> to import[/dim]")
+
+
+# =============================================================================
+# Dashboard Commands
+# =============================================================================
+
+@cli.group()
+def dashboard():
+    """Manage Serum dashboard UI."""
+    pass
+
+
+@dashboard.command("start")
+@click.option("--port", "-p", default=8000, help="Dashboard port")
+@click.option("--host", "-h", default="127.0.0.1", help="Dashboard host")
+@click.option("--fingerprints", "-f", help="Path to fingerprints directory")
+@click.option("--results", "-r", help="Path to test results directory")
+@click.option("--reload", is_flag=True, help="Enable auto-reload for development")
+def start_dashboard(port, host, fingerprints, results, reload):
+    """Start the Serum dashboard server.
+
+    Launches a web UI for managing fingerprints, running evaluations,
+    and visualizing results.
+
+    Examples:
+
+        # Start with defaults
+        serum dashboard start
+
+        # Custom port and directories
+        serum dashboard start --port 3000 -f ./my_fingerprints -r ./my_results
+
+        # Development mode with auto-reload
+        serum dashboard start --reload
+    """
+    try:
+        from ..dashboard.backend.app import run_server
+    except ImportError as e:
+        console.print("[red]Error: Dashboard dependencies not installed[/red]")
+        console.print(f"[dim]Missing: {e}[/dim]")
+        console.print("Install with: pip install 'serum[dashboard]'")
+        return
+
+    console.print(Panel.fit(
+        f"[bold blue]Starting Serum Dashboard[/bold blue]\n"
+        f"Host: {host}\n"
+        f"Port: {port}\n"
+        f"Fingerprints: {fingerprints or './fingerprints'}\n"
+        f"Results: {results or './test_results'}",
+        title="Dashboard"
+    ))
+
+    console.print(f"\n[green]Dashboard available at: http://{host}:{port}[/green]")
+    console.print(f"[dim]API docs at: http://{host}:{port}/docs[/dim]")
+    console.print("[dim]Press Ctrl+C to stop[/dim]\n")
+
+    try:
+        run_server(
+            host=host,
+            port=port,
+            reload=reload,
+            fingerprint_root=fingerprints,
+            test_results_root=results,
+        )
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Dashboard stopped[/yellow]")
+
+
+@dashboard.command("info")
+def dashboard_info():
+    """Show dashboard configuration and status."""
+    try:
+        from ..dashboard.backend.config import get_settings
+        settings = get_settings()
+
+        console.print(Panel.fit(
+            f"[bold]Dashboard Configuration[/bold]\n\n"
+            f"[cyan]API Settings:[/cyan]\n"
+            f"  Host: {settings.api_host}\n"
+            f"  Port: {settings.api_port}\n"
+            f"  Prefix: {settings.api_prefix}\n\n"
+            f"[cyan]Paths:[/cyan]\n"
+            f"  Fingerprints: {settings.fingerprint_root}\n"
+            f"  Results: {settings.test_results_root}\n\n"
+            f"[cyan]Features:[/cyan]\n"
+            f"  Auth: {'Enabled' if settings.auth_enabled else 'Disabled'}\n"
+            f"  Rate Limit: {'Enabled' if settings.rate_limit_enabled else 'Disabled'}",
+            title="Serum Dashboard"
+        ))
+    except ImportError:
+        console.print("[red]Dashboard dependencies not installed[/red]")
+        console.print("Install with: pip install 'serum[dashboard]'")
+
+
+# =============================================================================
+# Shorthand Commands
+# =============================================================================
+
+@cli.command("push-hf")
+@click.argument("fingerprint_path", type=click.Path(exists=True))
+@click.option("--repo", "-r", required=True,
+              help="HuggingFace repo ID (e.g., username/dataset-name)")
+@click.option("--version", "-v", help="Specific fingerprint version to push")
+@click.option("--private", is_flag=True, help="Create private repository")
+@click.option("--token", envvar="HF_TOKEN", help="HuggingFace API token")
+@click.option("--message", "-m", help="Commit message")
+@click.pass_context
+def push_hf(ctx, fingerprint_path, repo, version, private, token, message):
+    """Shorthand for 'serum export huggingface'.
+
+    Push a behavioral fingerprint to HuggingFace Hub as a dataset.
+
+    Examples:
+
+        serum push-hf ./fingerprints/fp_legal_abc123 -r myuser/legal-eval
+
+        serum push-hf ./fingerprints/fp_legal_abc123 -r myuser/legal-eval --private
+    """
+    ctx.invoke(export_huggingface,
+               fingerprint_path=fingerprint_path,
+               repo=repo,
+               version=version,
+               private=private,
+               token=token,
+               message=message,
+               create_pr=False,
+               local_only=False,
+               output=None)
 
 
 # Register registry commands

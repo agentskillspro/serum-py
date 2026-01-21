@@ -20,6 +20,7 @@ class ExportFormat(Enum):
     INSPECT = "inspect"
     LM_EVAL = "lm-eval"
     SERUM = "serum"  # Native format
+    HF_HUB = "huggingface"  # HuggingFace Hub datasets
 
 
 @dataclass
