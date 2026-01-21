@@ -1,6 +1,6 @@
-# Contributing to Decomp
+# Contributing to Serum
 
-We welcome contributions to Decomp! This guide will help you get started with contributing to the project.
+We welcome contributions to Serum! This guide will help you get started with contributing to the project.
 
 ## 🎯 How to Contribute
 
@@ -20,8 +20,8 @@ There are several ways you can contribute:
 Fork the repository and clone it locally:
 
 ```bash
-git clone https://github.com/your-username/decomp.git
-cd decomp
+git clone https://github.com/your-username/serum.git
+cd serum
 ```
 
 Create a virtual environment:
@@ -56,8 +56,8 @@ pip install mkdocs mkdocs-material
 ### 3. Project Structure
 
 ```
-decomp/
-├── decomp/                    # Main package
+serum/
+├── serum/                    # Main package
 │   ├── core/                  # Core fingerprinting
 │   ├── dataset/               # Dataset generation
 │   ├── fingerprint/           # Domain fingerprinting
@@ -80,7 +80,7 @@ decomp/
 pytest
 
 # Run with coverage
-pytest --cov=decomp --cov-report=html
+pytest --cov=serum --cov-report=html
 
 # Run specific test file
 pytest tests/test_fingerprinter.py
@@ -98,7 +98,7 @@ import pytest
 import asyncio
 from unittest.mock import AsyncMock, Mock, patch
 
-from decomp import Fingerprinter, Config
+from serum import Fingerprinter, Config
 
 class TestFingerprinter:
     @pytest.mark.asyncio
@@ -110,7 +110,7 @@ class TestFingerprinter:
             provider_api_key="test-key"
         )
 
-        with patch('decomp.core.fingerprint.openai.AsyncOpenAI') as mock_openai:
+        with patch('serum.core.fingerprint.openai.AsyncOpenAI') as mock_openai:
             # Setup mocks
             mock_client = Mock()
             mock_response = Mock()
@@ -147,10 +147,10 @@ We use Black for code formatting:
 
 ```bash
 # Format all code
-black decomp/ tests/
+black serum/ tests/
 
 # Check formatting
-black --check decomp/ tests/
+black --check serum/ tests/
 ```
 
 ### Linting
@@ -159,7 +159,7 @@ We use flake8 for linting:
 
 ```bash
 # Run linting
-flake8 decomp/ tests/
+flake8 serum/ tests/
 
 # Configuration in setup.cfg
 [flake8]
@@ -257,8 +257,8 @@ git checkout -b feature/your-feature-name
 
 # Run tests and formatting
 pytest
-black decomp/ tests/
-flake8 decomp/ tests/
+black serum/ tests/
+flake8 serum/ tests/
 
 # Commit with clear messages
 git commit -m "feat: add domain similarity analysis
@@ -343,7 +343,7 @@ Clear description of the bug
 ```python
 # Minimal code example
 import asyncio
-from decomp import Fingerprinter
+from serum import Fingerprinter
 
 async def reproduce_bug():
     # Steps to reproduce
@@ -361,7 +361,7 @@ What actually happened
 **Environment**
 - OS: [e.g., Ubuntu 20.04]
 - Python: [e.g., 3.9.7]
-- Decomp: [e.g., 0.1.0]
+- Serum: [e.g., 0.1.0]
 - Dependencies: [relevant package versions]
 
 **Additional Context**
@@ -422,9 +422,9 @@ When adding new features:
 
 ```python
 # Good: Clear module organization
-from decomp.core.fingerprint import Fingerprinter
-from decomp.models.fingerprint import ModelProvenance
-from decomp.utils.helpers import cosine_similarity
+from serum.core.fingerprint import Fingerprinter
+from serum.models.fingerprint import ModelProvenance
+from serum.utils.helpers import cosine_similarity
 
 # Good: Type hints and error handling
 async def process_data(
@@ -505,4 +505,4 @@ Please note that this project follows a Code of Conduct. By participating, you a
 - **Be patient** - Help newcomers learn
 - **Be professional** - Keep discussions focused and productive
 
-Thank you for contributing to Decomp! 🎉
+Thank you for contributing to Serum! 🎉

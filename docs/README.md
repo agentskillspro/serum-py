@@ -1,6 +1,6 @@
-# Decomp Documentation
+# Serum Documentation
 
-Welcome to the comprehensive documentation for Decomp - Domain-Specific LLM Fingerprinting.
+Welcome to the comprehensive documentation for Serum - Domain-Specific LLM Fingerprinting.
 
 ## 📚 Documentation Structure
 
@@ -24,7 +24,7 @@ Welcome to the comprehensive documentation for Decomp - Domain-Specific LLM Fing
 - **[Architecture Overview](./architecture.md)** - System design and component relationships
 - **[Performance Tuning](./performance.md)** - Optimization tips and best practices
 - **[Custom Domains](./custom-domains.md)** - Creating domain-specific instruction types
-- **[Integration Guide](./integration.md)** - Integrating Decomp into existing workflows
+- **[Integration Guide](./integration.md)** - Integrating Serum into existing workflows
 
 ### Research & Development
 - **[Research Applications](./research-guide.md)** - Academic use cases and methodologies
@@ -51,8 +51,8 @@ Review [Installation](./installation.md), [Performance Tuning](./performance.md)
 
 ## 🆘 Need Help?
 
-- **Issues**: Report problems on [GitHub Issues](https://github.com/your-repo/decomp/issues)
-- **Discussions**: Ask questions on [GitHub Discussions](https://github.com/your-repo/decomp/discussions)
+- **Issues**: Report problems on [GitHub Issues](https://github.com/your-repo/serum/issues)
+- **Discussions**: Ask questions on [GitHub Discussions](https://github.com/your-repo/serum/discussions)
 - **Documentation Issues**: If you find errors in the documentation, please file an issue
 
 ## 📖 Documentation Guidelines

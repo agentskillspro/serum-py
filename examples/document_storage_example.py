@@ -1,10 +1,10 @@
 """
-Example demonstrating raw document storage in the Decomp workspace.
+Example demonstrating raw document storage in the Serum workspace.
 """
 import asyncio
 import tempfile
 import os
-from decomp import DatasetGenerator, DatasetConfig
+from serum import DatasetGenerator, DatasetConfig
 
 
 async def example_document_storage():
@@ -57,5 +57,5 @@ This ensures that we have a portable and reproducible environment for our finger
 
 
 if __name__ == "__main__":
-    print("=== Decomp Raw Document Storage Example ===")
+    print("=== Serum Raw Document Storage Example ===")
     asyncio.run(example_document_storage())

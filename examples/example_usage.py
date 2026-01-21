@@ -1,8 +1,8 @@
 """
-Example usage of the Decomp fingerprinting service with workspace.
+Example usage of the Serum fingerprinting service with workspace.
 """
 import asyncio
-from decomp import Fingerprinter, DatasetGenerator, Config, DatasetConfig
+from serum import Fingerprinter, DatasetGenerator, Config, DatasetConfig
 
 
 async def example_workflow():
@@ -58,5 +58,5 @@ async def example_workflow():
 
 
 if __name__ == \"__main__\":
-    print(\"=== Decomp Fingerprinting Example with Workspace ===\")
+    print(\"=== Serum Fingerprinting Example with Workspace ===\")
     asyncio.run(example_workflow())

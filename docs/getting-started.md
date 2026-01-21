@@ -1,6 +1,6 @@
 # Getting Started Guide
 
-This guide will walk you through setting up Decomp and creating your first behavioral fingerprint for domain-specific LLM safety evaluation.
+This guide will walk you through setting up Serum and creating your first behavioral fingerprint for domain-specific LLM safety evaluation.
 
 ## Prerequisites
 
@@ -10,10 +10,10 @@ This guide will walk you through setting up Decomp and creating your first behav
 
 ## Installation
 
-### 1. Install Decomp
+### 1. Install Serum
 
 ```bash
-pip install decomp
+pip install serum
 ```
 
 ### 2. Install SpaCy Model
@@ -26,9 +26,9 @@ python -m spacy download en_core_web_sm
 
 ```python
 import asyncio
-from decomp import Fingerprinter, DatasetGenerator
+from serum import Fingerprinter, DatasetGenerator
 
-print("Decomp installed successfully!")
+print("Serum installed successfully!")
 ```
 
 ## Your First Behavioral Fingerprint
@@ -76,7 +76,7 @@ EOF
 
 ```python
 import asyncio
-from decomp.fingerprint import DomainFingerprintManager
+from serum.fingerprint import DomainFingerprintManager
 
 async def create_technical_fingerprint():
     # Initialize the fingerprint manager
@@ -144,7 +144,7 @@ Keywords: authentication, oauth, requests, token, rate
 Now let's evaluate how well different models align with your domain's expected behavior:
 
 ```python
-from decomp.fingerprint import CrossModelTester
+from serum.fingerprint import CrossModelTester
 
 async def evaluate_model_alignment():
     # Initialize the tester
@@ -245,7 +245,7 @@ Here's a complete working example you can run:
 
 ```python
 import asyncio
-from decomp.fingerprint import DomainFingerprintManager, CrossModelTester
+from serum.fingerprint import DomainFingerprintManager, CrossModelTester
 
 async def main():
     # Initialize managers

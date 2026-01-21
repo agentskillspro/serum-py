@@ -1,5 +1,5 @@
 [project]
-name = "decomp"
+name = "serum"
 version = "0.1.0"
 description = "A regression testing suite for LLMs to detect drift and measure consistency across versions using instruction datasets"
 authors = [
@@ -47,14 +47,14 @@ hf = [
 ]
 
 [project.scripts]
-decomp = "decomp.cli.main:main"
+serum = "serum.cli.main:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["decomp"]
+packages = ["serum"]
 
 [tool.mypy]
 python_version = "3.8"
@@ -72,5 +72,5 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["decomp/tests"]
-addopts = "-v --cov=decomp --cov-report=term-missing"
+testpaths = ["serum/tests"]
+addopts = "-v --cov=serum --cov-report=term-missing"

@@ -1,6 +1,6 @@
 # Installation
 
-This guide covers installing Decomp and setting up your environment.
+This guide covers installing Serum and setting up your environment.
 
 ---
 
@@ -17,7 +17,7 @@ This guide covers installing Decomp and setting up your environment.
 ### Using pip (standard)
 
 ```bash
-pip install decomp
+pip install serum
 ```
 
 ### Using uv (recommended)
@@ -28,15 +28,15 @@ pip install decomp
 # Install uv
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Install decomp
-uv add decomp
+# Install serum
+uv add serum
 ```
 
 ### From source (development)
 
 ```bash
-git clone https://github.com/anthropics/decomp.git
-cd decomp
+git clone https://github.com/anthropics/serum.git
+cd serum
 uv sync
 ```
 
@@ -46,7 +46,7 @@ uv sync
 
 ### Install SpaCy Model
 
-Decomp uses SpaCy for document chunking. Install the required model:
+Serum uses SpaCy for document chunking. Install the required model:
 
 ```bash
 python -m spacy download en_core_web_sm
@@ -91,14 +91,14 @@ Set your LLM provider API keys as environment variables:
 To import datasets from HuggingFace:
 
 ```bash
-pip install 'decomp[hf]'
+pip install 'serum[hf]'
 # or
-uv add 'decomp[hf]'
+uv add 'serum[hf]'
 ```
 
 ### Development Dependencies
 
-For contributing to Decomp:
+For contributing to Serum:
 
 ```bash
 uv sync --extra dev
@@ -110,20 +110,20 @@ This installs pytest, mypy, black, flake8, and other development tools.
 
 ## Verify Installation
 
-Check that Decomp is installed correctly:
+Check that Serum is installed correctly:
 
 ```bash
 # Check CLI
-decomp --version
+serum --version
 
 # Check Python import
-python -c "from decomp.fingerprint import DomainFingerprintManager; print('OK')"
+python -c "from serum.fingerprint import DomainFingerprintManager; print('OK')"
 ```
 
 Expected output:
 
 ```
-decomp 0.1.0
+serum 0.1.0
 OK
 ```
 
@@ -131,7 +131,7 @@ OK
 
 ## Supported LLM Providers
 
-Decomp uses [LiteLLM](https://github.com/BerriAI/litellm) for model access. Supported providers include:
+Serum uses [LiteLLM](https://github.com/BerriAI/litellm) for model access. Supported providers include:
 
 | Provider | Models | API Key Variable |
 |----------|--------|------------------|
@@ -147,10 +147,10 @@ See [LiteLLM providers](https://docs.litellm.ai/docs/providers) for the complete
 
 ## Directory Structure
 
-After installation, Decomp uses the following directories:
+After installation, Serum uses the following directories:
 
 ```
-~/.decomp/                    # User cache (created automatically)
+~/.serum/                    # User cache (created automatically)
 ├── config.json              # Global configuration
 ├── data/
 │   └── registry.db          # Cached registry metadata
@@ -168,4 +168,4 @@ After installation, Decomp uses the following directories:
 
 - [Quick Start](quickstart.md) - Create your first behavioral fingerprint
 - [CLI Reference](cli-reference.md) - Learn the command-line interface
-- [Python API](python-api.md) - Use Decomp programmatically
+- [Python API](python-api.md) - Use Serum programmatically

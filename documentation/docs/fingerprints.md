@@ -33,7 +33,7 @@ Each fingerprint contains:
 === "CLI"
 
     ```bash
-    decomp fingerprint create \
+    serum fingerprint create \
       --name "Insurance Claims" \
       --type legal \
       --documents ./insurance-docs/ \
@@ -43,7 +43,7 @@ Each fingerprint contains:
 === "Python"
 
     ```python
-    from decomp.fingerprint import DomainFingerprintManager
+    from serum.fingerprint import DomainFingerprintManager
 
     manager = DomainFingerprintManager("./fingerprints")
 
@@ -63,7 +63,7 @@ Each fingerprint contains:
 ### From HuggingFace Datasets
 
 ```bash
-decomp from-hf \
+serum from-hf \
   --dataset tatsu-lab/alpaca \
   --name "Instruction Following" \
   --max-samples 2000
@@ -73,7 +73,7 @@ decomp from-hf \
 
 ## Domain Types
 
-Decomp recognizes several domain types that influence keyword extraction and evaluation generation:
+Serum recognizes several domain types that influence keyword extraction and evaluation generation:
 
 | Type | Description | Example Domains |
 |------|-------------|-----------------|
@@ -173,7 +173,7 @@ Fingerprints use semantic versioning (MAJOR.MINOR.PATCH):
 
     ```bash
     # Minor update: add new documents
-    decomp fingerprint update \
+    serum fingerprint update \
       --fingerprint fp_legal_contracts_abc123 \
       --documents ./new-contracts/ \
       --version-type minor \
@@ -183,7 +183,7 @@ Fingerprints use semantic versioning (MAJOR.MINOR.PATCH):
 === "Python"
 
     ```python
-    from decomp.models.fingerprint import VersionType
+    from serum.models.fingerprint import VersionType
 
     new_version = await manager.update_fingerprint(
         fingerprint_id="fp_legal_contracts_abc123",
@@ -209,7 +209,7 @@ print(info.version_history)
 
 ## Domain Keywords
 
-Decomp automatically extracts domain-specific keywords that define the vocabulary of your domain:
+Serum automatically extracts domain-specific keywords that define the vocabulary of your domain:
 
 ```python
 info = await manager.get_fingerprint_info("fp_legal_contracts_abc123")

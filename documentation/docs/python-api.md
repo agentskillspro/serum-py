@@ -1,6 +1,6 @@
 # Python API Reference
 
-Complete reference for using Decomp programmatically.
+Complete reference for using Serum programmatically.
 
 ---
 
@@ -11,7 +11,7 @@ Complete reference for using Decomp programmatically.
 The primary class for creating and managing behavioral fingerprints.
 
 ```python
-from decomp.fingerprint import DomainFingerprintManager
+from serum.fingerprint import DomainFingerprintManager
 ```
 
 #### Constructor
@@ -103,7 +103,7 @@ async def update_fingerprint(
 **Example:**
 
 ```python
-from decomp.models.fingerprint import VersionType
+from serum.models.fingerprint import VersionType
 
 new_version = await manager.update_fingerprint(
     fingerprint_id="fp_legal_contracts_abc123",
@@ -147,7 +147,7 @@ async def list_fingerprints() -> List[FingerprintManifest]
 Run behavioral alignment evaluations against fingerprints.
 
 ```python
-from decomp.fingerprint import CrossModelTester
+from serum.fingerprint import CrossModelTester
 ```
 
 #### Constructor
@@ -250,7 +250,7 @@ async def generate_compatibility_report(
 Low-level evaluation engine.
 
 ```python
-from decomp.core import Fingerprinter
+from serum.core import Fingerprinter
 ```
 
 #### Constructor
@@ -305,7 +305,7 @@ async def fingerprint_fuzzy(
 Generate evaluation scenarios from documents.
 
 ```python
-from decomp.dataset import DatasetGenerator
+from serum.dataset import DatasetGenerator
 ```
 
 #### Constructor
@@ -338,7 +338,7 @@ async def generate_from_documents(
 Analyze evaluation results and generate recommendations.
 
 ```python
-from decomp.assessment import DomainAssessor
+from serum.assessment import DomainAssessor
 ```
 
 #### Methods
@@ -370,7 +370,7 @@ async def assess(
 Main fingerprint metadata.
 
 ```python
-from decomp.models.fingerprint import FingerprintManifest
+from serum.models.fingerprint import FingerprintManifest
 
 class FingerprintManifest(BaseModel):
     fingerprint_id: str
@@ -393,7 +393,7 @@ class FingerprintManifest(BaseModel):
 Test execution results.
 
 ```python
-from decomp.models.fingerprint import CrossModelTestRun
+from serum.models.fingerprint import CrossModelTestRun
 
 class CrossModelTestRun(BaseModel):
     test_id: str
@@ -414,7 +414,7 @@ class CrossModelTestRun(BaseModel):
 Model audit trail.
 
 ```python
-from decomp.models.fingerprint import ModelProvenance
+from serum.models.fingerprint import ModelProvenance
 
 class ModelProvenance(BaseModel):
     model_name: str
@@ -430,7 +430,7 @@ class ModelProvenance(BaseModel):
 Semantic versioning types.
 
 ```python
-from decomp.models.fingerprint import VersionType
+from serum.models.fingerprint import VersionType
 
 class VersionType(Enum):
     MAJOR = "major"  # Breaking changes
@@ -442,10 +442,10 @@ class VersionType(Enum):
 
 ## Utility Functions
 
-### decomp.utils.helpers
+### serum.utils.helpers
 
 ```python
-from decomp.utils.helpers import (
+from serum.utils.helpers import (
     cosine_similarity,
     calculate_semantic_consistency,
     extract_numeric_score,
@@ -497,7 +497,7 @@ def identify_domain_keywords(
 Main configuration class.
 
 ```python
-from decomp.config import Config
+from serum.config import Config
 
 config = Config(
     model="gpt-4",
@@ -514,7 +514,7 @@ config = Config(
 Dataset generation settings.
 
 ```python
-from decomp.config import DatasetConfig
+from serum.config import DatasetConfig
 
 config = DatasetConfig(
     chunk_size=1200,
@@ -531,8 +531,8 @@ config = DatasetConfig(
 ```python
 import asyncio
 import os
-from decomp.fingerprint import DomainFingerprintManager, CrossModelTester
-from decomp.models.fingerprint import VersionType
+from serum.fingerprint import DomainFingerprintManager, CrossModelTester
+from serum.models.fingerprint import VersionType
 
 async def main():
     # Initialize managers
@@ -586,7 +586,7 @@ if __name__ == "__main__":
 
 ## Async Considerations
 
-All I/O operations in Decomp are asynchronous. Always use `await` when calling API methods:
+All I/O operations in Serum are asynchronous. Always use `await` when calling API methods:
 
 ```python
 # Correct

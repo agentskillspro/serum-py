@@ -20,7 +20,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from decomp.fingerprint import DomainFingerprintManager, CrossModelTester
+from serum.fingerprint import DomainFingerprintManager, CrossModelTester
 
 
 def create_sample_document():
@@ -99,7 +99,7 @@ Standard HTTP status codes are used:
 
 async def main():
     """Main example workflow."""
-    print("🚀 Decomp Basic Fingerprint Example")
+    print("🚀 Serum Basic Fingerprint Example")
     print("=" * 50)
 
     # Check for API key

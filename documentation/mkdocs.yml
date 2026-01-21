@@ -1,10 +1,10 @@
-site_name: Decomp Documentation
+site_name: Serum Documentation
 site_description: Domain-specific behavioral safety evaluation for LLMs
 site_author: Dipankar Sarkar
-site_url: https://anthropics.github.io/decomp/
+site_url: https://anthropics.github.io/serum/
 
-repo_name: anthropics/decomp
-repo_url: https://github.com/anthropics/decomp
+repo_name: anthropics/serum
+repo_url: https://github.com/anthropics/serum
 
 theme:
   name: material
@@ -78,6 +78,6 @@ nav:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/anthropics/decomp
+      link: https://github.com/anthropics/serum
   version:
     provider: mike

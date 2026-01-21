@@ -1,39 +1,39 @@
 # CLI Usage Guide
 
-Decomp provides a comprehensive command-line interface for creating behavioral fingerprints and running safety evaluations.
+Serum provides a comprehensive command-line interface for creating behavioral fingerprints and running safety evaluations.
 
 ## Installation & Setup
 
 ```bash
-# Install Decomp
-pip install decomp
+# Install Serum
+pip install serum
 
 # Install SpaCy model
 python -m spacy download en_core_web_sm
 
 # Verify installation
-decomp --help
+serum --help
 ```
 
 ## Core Commands
 
-### `decomp create-workspace`
+### `serum create-workspace`
 
 Create a new model workspace (legacy command - use fingerprint commands for new projects).
 
 ```bash
-decomp create-workspace \
+serum create-workspace \
   --name "my_model" \
   --workspace-path ./my_model_workspace \
   --description "My model behavioral evaluation workspace"
 ```
 
-### `decomp generate-dataset`
+### `serum generate-dataset`
 
 Generate behavioral evaluation suites from documents.
 
 ```bash
-decomp generate-dataset \
+serum generate-dataset \
   --workspace-path ./my_workspace \
   --document-path ./docs/manual.txt \
   --dataset-name regression_v1 \
@@ -52,12 +52,12 @@ decomp generate-dataset \
 - `--compression-prompt`: Custom prompt for compression evaluation tasks
 - `--decompression-prompt`: Custom prompt for decompression evaluation tasks
 
-### `decomp run-test`
+### `serum run-test`
 
 Run behavioral alignment evaluation on an evaluation suite.
 
 ```bash
-decomp run-test \
+serum run-test \
   --workspace-path ./my_workspace \
   --dataset-name regression_v1 \
   --mode strict \
@@ -74,12 +74,12 @@ decomp run-test \
 - `--api-key` (required): API key for the provider
 - `--provider-url` (required): Provider API URL
 
-### `decomp list-datasets`
+### `serum list-datasets`
 
 List all behavioral evaluation suites in a workspace.
 
 ```bash
-decomp list-datasets --workspace-path ./my_workspace
+serum list-datasets --workspace-path ./my_workspace
 ```
 
 ## Environment Variables
@@ -98,7 +98,7 @@ EOF
 export $(cat .env | xargs)
 
 # Use in commands
-decomp generate-dataset \
+serum generate-dataset \
   --workspace-path ./workspace \
   --document-path ./doc.txt \
   --dataset-name test_v1 \
@@ -120,7 +120,7 @@ export DOCS_PATH="./legal_documents"
 
 # 1. Create workspace
 echo "Creating workspace..."
-decomp create-workspace \
+serum create-workspace \
   --name "legal_domain" \
   --workspace-path $WORKSPACE_PATH \
   --description "Legal domain behavioral evaluation workspace"
@@ -129,7 +129,7 @@ decomp create-workspace \
 echo "Generating behavioral evaluation suites..."
 for doc in $DOCS_PATH/*.pdf; do
   basename=$(basename "$doc" .pdf)
-  decomp generate-dataset \
+  serum generate-dataset \
     --workspace-path $WORKSPACE_PATH \
     --document-path "$doc" \
     --dataset-name "legal_${basename}" \
@@ -141,7 +141,7 @@ done
 
 # 3. List generated evaluation suites
 echo "Available evaluation suites:"
-decomp list-datasets --workspace-path $WORKSPACE_PATH
+serum list-datasets --workspace-path $WORKSPACE_PATH
 
 # 4. Evaluate different models for behavioral alignment
 models=("gpt-4" "gpt-3.5-turbo" "claude-3-sonnet")
@@ -149,7 +149,7 @@ for model in "${models[@]}"; do
   echo "Evaluating $model for behavioral alignment..."
 
   # Strict mode evaluation
-  decomp run-test \
+  serum run-test \
     --workspace-path $WORKSPACE_PATH \
     --dataset-name legal_contract \
     --mode strict \
@@ -158,7 +158,7 @@ for model in "${models[@]}"; do
     --provider-url https://api.openai.com/v1
 
   # Fuzzy mode evaluation
-  decomp run-test \
+  serum run-test \
     --workspace-path $WORKSPACE_PATH \
     --dataset-name legal_contract \
     --mode fuzzy \
@@ -189,7 +189,7 @@ for domain in "${!domains[@]}"; do
   echo "Processing $domain domain..."
 
   # Create workspace
-  decomp create-workspace \
+  serum create-workspace \
     --name "${domain}_domain" \
     --workspace-path "$workspace_path"
 
@@ -201,7 +201,7 @@ for domain in "${!domains[@]}"; do
 
       echo "Processing $filename -> $dataset_name"
 
-      decomp generate-dataset \
+      serum generate-dataset \
         --workspace-path "$workspace_path" \
         --document-path "$doc" \
         --dataset-name "$dataset_name" \
@@ -239,7 +239,7 @@ for provider_name in "${!providers[@]}"; do
   for mode in "strict" "fuzzy"; do
     echo "  Running $mode mode..."
 
-    decomp run-test \
+    serum run-test \
       --workspace-path "$WORKSPACE" \
       --dataset-name "$DATASET" \
       --mode "$mode" \
@@ -326,7 +326,7 @@ for model in "${MODELS[@]}"; do
   timestamp=$(date +%H%M%S)
   output_file="$RESULTS_DIR/${model}_${timestamp}.json"
 
-  decomp run-test \
+  serum run-test \
     --workspace-path "$WORKSPACE" \
     --dataset-name "$DATASET" \
     --mode fuzzy \
@@ -390,11 +390,11 @@ echo "Pipeline complete!"
 
 **Command Not Found**
 ```bash
-# Ensure decomp is installed
-pip list | grep decomp
+# Ensure serum is installed
+pip list | grep serum
 
 # If not found, reinstall
-pip install --force-reinstall decomp
+pip install --force-reinstall serum
 ```
 
 **API Key Issues**
@@ -420,7 +420,7 @@ ls -la ./workspace
 **Large Document Processing**
 ```bash
 # For very large documents, increase chunk size
-decomp generate-dataset \
+serum generate-dataset \
   --workspace-path ./workspace \
   --document-path ./large_doc.pdf \
   --dataset-name large_dataset \
@@ -436,10 +436,10 @@ Enable verbose logging for troubleshooting:
 
 ```bash
 # Set debug environment
-export DECOMP_LOG_LEVEL=DEBUG
+export SERUM_LOG_LEVEL=DEBUG
 
 # Run command with verbose output
-decomp run-test \
+serum run-test \
   --workspace-path ./workspace \
   --dataset-name test_dataset \
   --mode strict \
@@ -475,14 +475,14 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install decomp
+        pip install serum
         python -m spacy download en_core_web_sm
 
     - name: Run behavioral evaluation
       env:
         OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       run: |
-        decomp run-test \
+        serum run-test \
           --workspace-path ./evaluation_workspace \
           --dataset-name production_v1 \
           --mode fuzzy \

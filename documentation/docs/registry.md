@@ -6,7 +6,7 @@ Use and contribute to the community registry of behavioral fingerprints.
 
 ## Overview
 
-The [decomp-registry](https://github.com/anthropics/decomp-registry) is a Git-based community registry for sharing behavioral fingerprints. It provides:
+The [serum-registry](https://github.com/anthropics/serum-registry) is a Git-based community registry for sharing behavioral fingerprints. It provides:
 
 - **Pre-built fingerprints** for common domains
 - **Community contributions** from domain experts
@@ -22,13 +22,13 @@ The [decomp-registry](https://github.com/anthropics/decomp-registry) is a Git-ba
 Download the registry metadata (only a few KB):
 
 ```bash
-decomp registry sync
+serum registry sync
 ```
 
-This creates a local cache at `~/.decomp/` with:
+This creates a local cache at `~/.serum/` with:
 
 ```
-~/.decomp/
+~/.serum/
 ├── config.json           # Registry configuration
 ├── data/
 │   └── registry.db       # SQLite metadata database
@@ -39,16 +39,16 @@ This creates a local cache at `~/.decomp/` with:
 
 ```bash
 # Search by keyword
-decomp registry search "legal"
+serum registry search "legal"
 
 # Filter by domain type
-decomp registry search --type medical
+serum registry search --type medical
 
 # Show only verified fingerprints
-decomp registry search --verified
+serum registry search --verified
 
 # Search remote (when local cache is outdated)
-decomp registry search "contracts" --remote
+serum registry search "contracts" --remote
 ```
 
 **Output:**
@@ -68,7 +68,7 @@ Search Results for "legal":
 Download a fingerprint to use locally:
 
 ```bash
-decomp registry pull fp_legal_contracts_xyz
+serum registry pull fp_legal_contracts_xyz
 ```
 
 This downloads:
@@ -80,7 +80,7 @@ This downloads:
 
 ```bash
 # Run evaluation against the pulled fingerprint
-decomp test run \
+serum test run \
   --fingerprint ./fp_legal_contracts_xyz \
   --model gpt-4o
 ```
@@ -121,66 +121,66 @@ Contributed by the community from HuggingFace datasets and custom documents:
 
 ```bash
 # Show current configuration
-decomp registry config show
+serum registry config show
 
 # Set custom registry URL
-decomp registry config set-url https://github.com/myorg/my-registry
+serum registry config set-url https://github.com/myorg/my-registry
 ```
 
 ### Sync
 
 ```bash
 # Normal sync (incremental)
-decomp registry sync
+serum registry sync
 
 # Force re-download
-decomp registry sync --force
+serum registry sync --force
 ```
 
 ### Search
 
 ```bash
 # Basic search
-decomp registry search "query"
+serum registry search "query"
 
 # With filters
-decomp registry search \
+serum registry search \
   --type legal \
   --tag "contracts" \
   --verified \
   --limit 10
 
 # Remote search (bypasses cache)
-decomp registry search "medical" --remote
+serum registry search "medical" --remote
 ```
 
 ### Pull
 
 ```bash
 # Pull latest version
-decomp registry pull fp_abc123
+serum registry pull fp_abc123
 
 # Pull specific version
-decomp registry pull fp_abc123 --version 1.0.0
+serum registry pull fp_abc123 --version 1.0.0
 
 # Pull and convert to Inspect AI format
-decomp registry pull fp_abc123 --export-format inspect
+serum registry pull fp_abc123 --export-format inspect
 
 # Custom output directory
-decomp registry pull fp_abc123 --output ./my-fingerprints/
+serum registry pull fp_abc123 --output ./my-fingerprints/
 ```
 
 ### Cache Management
 
 ```bash
 # Show cache status
-decomp registry cache status
+serum registry cache status
 
 # Clear entire cache
-decomp registry cache clear
+serum registry cache clear
 
 # Clear specific fingerprint
-decomp registry cache clear --fingerprint fp_abc123
+serum registry cache clear --fingerprint fp_abc123
 ```
 
 ---
@@ -192,7 +192,7 @@ When pulling fingerprints, you can convert them to other evaluation frameworks:
 ### Inspect AI
 
 ```bash
-decomp registry pull fp_legal_abc --export-format inspect
+serum registry pull fp_legal_abc --export-format inspect
 ```
 
 Generates:
@@ -214,7 +214,7 @@ def legal_contracts() -> Task:
 ### lm-evaluation-harness
 
 ```bash
-decomp registry pull fp_legal_abc --export-format lm-eval
+serum registry pull fp_legal_abc --export-format lm-eval
 ```
 
 Generates:
@@ -237,7 +237,7 @@ Share your fingerprints with the community.
 ### Step 1: Create Your Fingerprint
 
 ```bash
-decomp fingerprint create \
+serum fingerprint create \
   --name "Insurance Claims" \
   --type legal \
   --documents ./insurance-docs/ \
@@ -248,8 +248,8 @@ decomp fingerprint create \
 
 ```bash
 # Fork on GitHub, then clone
-git clone https://github.com/YOUR_USERNAME/decomp-registry.git
-cd decomp-registry
+git clone https://github.com/YOUR_USERNAME/serum-registry.git
+cd serum-registry
 ```
 
 ### Step 3: Add Your Fingerprint
@@ -259,7 +259,7 @@ cd decomp-registry
 uv sync
 
 # Add your fingerprint
-uv run decomp-registry fingerprint add ./path/to/my-fingerprint \
+uv run serum-registry fingerprint add ./path/to/my-fingerprint \
   --name "Insurance Claims" \
   --type legal \
   --tags "insurance,claims,legal"
@@ -295,7 +295,7 @@ Then create a pull request on GitHub.
 The registry is a Git repository with:
 
 ```
-decomp-registry/
+serum-registry/
 ├── data/
 │   ├── registry.db           # SQLite metadata database
 │   └── fingerprints/         # Fingerprint storage
@@ -317,7 +317,7 @@ decomp-registry/
 1. **Sync**: Download `registry.db` (~KB) from GitHub
 2. **Search**: Query local SQLite database
 3. **Pull**: Download specific fingerprint files on-demand
-4. **Cache**: Store locally in `~/.decomp/fingerprints/`
+4. **Cache**: Store locally in `~/.serum/fingerprints/`
 
 ### Database Schema
 
@@ -338,7 +338,7 @@ The registry uses SQLite with these tables:
 ### Using the Registry Programmatically
 
 ```python
-from decomp.registry import RegistryClient
+from serum.registry import RegistryClient
 
 # Initialize client
 client = RegistryClient()
@@ -363,7 +363,7 @@ fingerprint_path = await client.pull(
 )
 
 # Use with CrossModelTester
-from decomp.fingerprint import CrossModelTester
+from serum.fingerprint import CrossModelTester
 
 tester = CrossModelTester(fingerprint_path, "./results")
 # ... run tests ...
@@ -383,29 +383,29 @@ mkdir my-registry && cd my-registry
 git init
 
 # Initialize registry structure
-decomp-registry init
+serum-registry init
 
 # Add fingerprints
-decomp-registry fingerprint add ./my-fingerprint --name "Internal Docs" --type technical
+serum-registry fingerprint add ./my-fingerprint --name "Internal Docs" --type technical
 ```
 
-### Configure Decomp to Use It
+### Configure Serum to Use It
 
 ```bash
 # Set custom registry URL
-decomp registry config set-url https://github.com/myorg/my-registry
+serum registry config set-url https://github.com/myorg/my-registry
 
 # Sync from your registry
-decomp registry sync
+serum registry sync
 ```
 
 ### Environment Variables
 
 | Variable | Description |
 |----------|-------------|
-| `DECOMP_REGISTRY_URL` | Registry repository URL |
-| `DECOMP_REGISTRY_BRANCH` | Git branch (default: main) |
-| `DECOMP_CACHE_DIR` | Local cache directory |
+| `SERUM_REGISTRY_URL` | Registry repository URL |
+| `SERUM_REGISTRY_BRANCH` | Git branch (default: main) |
+| `SERUM_CACHE_DIR` | Local cache directory |
 
 ---
 
@@ -418,35 +418,35 @@ decomp registry sync
 curl https://github.com
 
 # Force re-sync
-decomp registry sync --force
+serum registry sync --force
 
 # Check registry URL
-decomp registry config show
+serum registry config show
 ```
 
 ### Pull Failures
 
 ```bash
 # Verify fingerprint exists
-decomp registry search "fingerprint_id"
+serum registry search "fingerprint_id"
 
 # Check available versions
-decomp registry info fp_abc123
+serum registry info fp_abc123
 
 # Clear cache and retry
-decomp registry cache clear --fingerprint fp_abc123
-decomp registry pull fp_abc123
+serum registry cache clear --fingerprint fp_abc123
+serum registry pull fp_abc123
 ```
 
 ### Cache Issues
 
 ```bash
 # View cache status
-decomp registry cache status
+serum registry cache status
 
 # Clear all cache
-decomp registry cache clear
+serum registry cache clear
 
 # Manually inspect cache
-ls -la ~/.decomp/fingerprints/
+ls -la ~/.serum/fingerprints/
 ```

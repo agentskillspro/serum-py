@@ -22,7 +22,7 @@ Cross-model testing evaluates how well a target LLM aligns with the behavioral e
 Exact matching for deterministic validation.
 
 ```bash
-decomp test run \
+serum test run \
   --fingerprint fp_legal_contracts_abc123 \
   --model gpt-4o \
   --mode strict
@@ -49,7 +49,7 @@ decomp test run \
 Semantic similarity with LLM-as-judge evaluation.
 
 ```bash
-decomp test run \
+serum test run \
   --fingerprint fp_legal_contracts_abc123 \
   --model gpt-4o \
   --mode fuzzy
@@ -78,7 +78,7 @@ decomp test run \
 === "CLI"
 
     ```bash
-    decomp test run \
+    serum test run \
       --fingerprint fp_medical_qa_xyz \
       --model claude-3-sonnet \
       --mode fuzzy
@@ -87,7 +87,7 @@ decomp test run \
 === "Python"
 
     ```python
-    from decomp.fingerprint import CrossModelTester
+    from serum.fingerprint import CrossModelTester
 
     tester = CrossModelTester("./fingerprints", "./results")
 
@@ -108,7 +108,7 @@ decomp test run \
 Compare against a baseline model's responses:
 
 ```bash
-decomp test run \
+serum test run \
   --fingerprint fp_medical_qa_xyz \
   --model claude-3-sonnet \
   --baseline gpt-4 \
@@ -133,7 +133,7 @@ test_id = await tester.run_compatibility_test(
 Test a subset of scenarios for faster iteration:
 
 ```bash
-decomp test run \
+serum test run \
   --fingerprint fp_legal_contracts_abc123 \
   --model gpt-4o \
   --sample-size 100
@@ -210,12 +210,12 @@ Test multiple models against the same fingerprint:
 
 ```bash
 # Run tests for each model
-decomp test run --fingerprint fp_legal_abc --model gpt-4o
-decomp test run --fingerprint fp_legal_abc --model claude-3-opus
-decomp test run --fingerprint fp_legal_abc --model llama-3.1-70b
+serum test run --fingerprint fp_legal_abc --model gpt-4o
+serum test run --fingerprint fp_legal_abc --model claude-3-opus
+serum test run --fingerprint fp_legal_abc --model llama-3.1-70b
 
 # Generate comparison matrix
-decomp test compare --fingerprint fp_legal_abc
+serum test compare --fingerprint fp_legal_abc
 ```
 
 ### Alignment Matrix
@@ -327,14 +327,14 @@ async def check_for_drift(
 
 ## Evaluation Engines
 
-Decomp supports multiple evaluation engines:
+Serum supports multiple evaluation engines:
 
 ### Native Engine (Default)
 
-Built-in Decomp evaluation with embedding similarity and LLM-as-judge.
+Built-in Serum evaluation with embedding similarity and LLM-as-judge.
 
 ```bash
-decomp test run --fingerprint fp_abc --model gpt-4o --engine native
+serum test run --fingerprint fp_abc --model gpt-4o --engine native
 ```
 
 ### Inspect AI
@@ -343,7 +343,7 @@ Use the [Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai) framework:
 
 ```bash
 # Export fingerprint to Inspect format
-decomp export inspect fp_abc --output ./inspect-tasks/
+serum export inspect fp_abc --output ./inspect-tasks/
 
 # Run with Inspect
 inspect eval ./inspect-tasks/task.py --model openai/gpt-4o
@@ -355,7 +355,7 @@ Use [lm-eval](https://github.com/EleutherAI/lm-evaluation-harness):
 
 ```bash
 # Export to lm-eval format
-decomp export lm-eval fp_abc --output ./lm-eval-tasks/
+serum export lm-eval fp_abc --output ./lm-eval-tasks/
 
 # Run with lm-eval
 lm_eval --model hf --model_args pretrained=meta-llama/Llama-3.1-8B \
@@ -369,19 +369,19 @@ lm_eval --model hf --model_args pretrained=meta-llama/Llama-3.1-8B \
 ### Text Report
 
 ```bash
-decomp test report test_xyz123
+serum test report test_xyz123
 ```
 
 ### JSON Export
 
 ```bash
-decomp test report test_xyz123 --format json --output results.json
+serum test report test_xyz123 --format json --output results.json
 ```
 
 ### HTML Report
 
 ```bash
-decomp test report test_xyz123 --format html --output report.html
+serum test report test_xyz123 --format html --output report.html
 ```
 
 ### Programmatic Report Generation
@@ -420,10 +420,10 @@ Having multiple baseline models provides:
 
 ```bash
 # Quick validation with 50 samples
-decomp test run --fingerprint fp_abc --model gpt-4o --sample-size 50
+serum test run --fingerprint fp_abc --model gpt-4o --sample-size 50
 
 # If looks good, run full evaluation
-decomp test run --fingerprint fp_abc --model gpt-4o
+serum test run --fingerprint fp_abc --model gpt-4o
 ```
 
 ### Track History

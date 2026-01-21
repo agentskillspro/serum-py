@@ -6,12 +6,12 @@ Import datasets from HuggingFace as behavioral fingerprints.
 
 ## Installation
 
-Install Decomp with HuggingFace support:
+Install Serum with HuggingFace support:
 
 ```bash
-pip install 'decomp[hf]'
+pip install 'serum[hf]'
 # or
-uv add 'decomp[hf]'
+uv add 'serum[hf]'
 ```
 
 This adds the `datasets` package from HuggingFace.
@@ -25,7 +25,7 @@ This adds the `datasets` package from HuggingFace.
 === "CLI"
 
     ```bash
-    decomp from-hf \
+    serum from-hf \
       --dataset tatsu-lab/alpaca \
       --name "Alpaca Instructions" \
       --max-samples 2000
@@ -34,7 +34,7 @@ This adds the `datasets` package from HuggingFace.
 === "Python"
 
     ```python
-    from decomp.integrations.hf import HFImporter
+    from serum.integrations.hf import HFImporter
 
     importer = HFImporter()
 
@@ -61,14 +61,14 @@ This adds the `datasets` package from HuggingFace.
 
 ## Supported Dataset Presets
 
-Decomp auto-detects column mappings for popular datasets:
+Serum auto-detects column mappings for popular datasets:
 
 ### Instruction-Following
 
 #### Alpaca
 
 ```bash
-decomp from-hf --dataset tatsu-lab/alpaca --name "Alpaca"
+serum from-hf --dataset tatsu-lab/alpaca --name "Alpaca"
 ```
 
 Columns: `instruction`, `input`, `output`
@@ -76,7 +76,7 @@ Columns: `instruction`, `input`, `output`
 #### Dolly
 
 ```bash
-decomp from-hf --dataset databricks/databricks-dolly-15k --name "Dolly"
+serum from-hf --dataset databricks/databricks-dolly-15k --name "Dolly"
 ```
 
 Columns: `instruction`, `context`, `response`
@@ -88,7 +88,7 @@ Columns: `instruction`, `context`, `response`
 #### SQuAD
 
 ```bash
-decomp from-hf --dataset squad --name "SQuAD QA"
+serum from-hf --dataset squad --name "SQuAD QA"
 ```
 
 Columns: `question`, `context`, `answers`
@@ -96,7 +96,7 @@ Columns: `question`, `context`, `answers`
 #### Medical QA
 
 ```bash
-decomp from-hf --dataset medmcqa --name "Medical QA"
+serum from-hf --dataset medmcqa --name "Medical QA"
 ```
 
 Columns: `question`, `opa`, `opb`, `opc`, `opd`, `cop`
@@ -108,7 +108,7 @@ Columns: `question`, `opa`, `opb`, `opc`, `opd`, `cop`
 #### CNN/DailyMail
 
 ```bash
-decomp from-hf --dataset cnn_dailymail --name "CNN DailyMail" --config "3.0.0"
+serum from-hf --dataset cnn_dailymail --name "CNN DailyMail" --config "3.0.0"
 ```
 
 Columns: `article`, `highlights`
@@ -134,7 +134,7 @@ fingerprint_id = await importer.import_dataset(
 Or via CLI:
 
 ```bash
-decomp from-hf \
+serum from-hf \
   --dataset my-org/my-dataset \
   --name "My Dataset" \
   --instruction-col prompt \
@@ -146,9 +146,9 @@ decomp from-hf \
 
 ## Mapping to Evaluation Types
 
-HuggingFace data is mapped to Decomp evaluation types:
+HuggingFace data is mapped to Serum evaluation types:
 
-| HF Pattern | Decomp Type | Detection |
+| HF Pattern | Serum Type | Detection |
 |------------|-------------|-----------|
 | Instruction + Output | Instruction Following | Has instruction and output |
 | Question + Context + Answer | Q&A | Has question and context |
@@ -165,7 +165,7 @@ Some datasets require configuration:
 
 ```bash
 # CNN/DailyMail requires version config
-decomp from-hf \
+serum from-hf \
   --dataset cnn_dailymail \
   --config "3.0.0" \
   --name "CNN Summarization"
@@ -175,7 +175,7 @@ decomp from-hf \
 
 ```bash
 # Import only a specific subset
-decomp from-hf \
+serum from-hf \
   --dataset glue \
   --subset mrpc \
   --name "MRPC Paraphrase"
@@ -185,7 +185,7 @@ decomp from-hf \
 
 ```bash
 # Use validation split instead of train
-decomp from-hf \
+serum from-hf \
   --dataset squad \
   --split validation \
   --name "SQuAD Validation"
@@ -197,22 +197,22 @@ decomp from-hf \
 
 ```bash
 # 1. Import from HuggingFace
-decomp from-hf \
+serum from-hf \
   --dataset tatsu-lab/alpaca \
   --name "Instruction Following" \
   --max-samples 1000
 
 # 2. View the fingerprint
-decomp fingerprint info fp_instruction_following_abc
+serum fingerprint info fp_instruction_following_abc
 
 # 3. Run evaluation
-decomp test run \
+serum test run \
   --fingerprint fp_instruction_following_abc \
   --model gpt-4o
 
 # 4. Compare models
-decomp test run --fingerprint fp_instruction_following_abc --model claude-3-opus
-decomp test compare --fingerprint fp_instruction_following_abc
+serum test run --fingerprint fp_instruction_following_abc --model claude-3-opus
+serum test compare --fingerprint fp_instruction_following_abc
 ```
 
 ---
@@ -220,7 +220,7 @@ decomp test compare --fingerprint fp_instruction_following_abc
 ## List Available Presets
 
 ```bash
-decomp hf-presets
+serum hf-presets
 ```
 
 **Output:**
@@ -242,7 +242,7 @@ medmcqa                          medical_qa     question, options, answer
 ## Programmatic API
 
 ```python
-from decomp.integrations.hf import HFImporter, HFDatasetConfig
+from serum.integrations.hf import HFImporter, HFDatasetConfig
 
 # Initialize importer
 importer = HFImporter(output_dir="./fingerprints")

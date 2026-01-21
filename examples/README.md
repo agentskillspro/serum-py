@@ -1,6 +1,6 @@
-# Decomp Examples
+# Serum Examples
 
-This directory contains comprehensive examples demonstrating different use cases for Decomp.
+This directory contains comprehensive examples demonstrating different use cases for Serum.
 
 ## Available Examples
 

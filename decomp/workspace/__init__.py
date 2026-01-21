@@ -1,3 +1,0 @@
-"""
-Workspace package for Decomp.
-"""

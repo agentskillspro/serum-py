@@ -1,6 +1,6 @@
 # CLI Reference
 
-Complete reference for the Decomp command-line interface.
+Complete reference for the Serum command-line interface.
 
 ---
 
@@ -9,7 +9,7 @@ Complete reference for the Decomp command-line interface.
 These options are available for all commands:
 
 ```bash
-decomp [OPTIONS] COMMAND [ARGS]...
+serum [OPTIONS] COMMAND [ARGS]...
 ```
 
 | Option | Description |
@@ -23,12 +23,12 @@ decomp [OPTIONS] COMMAND [ARGS]...
 
 Manage behavioral fingerprints.
 
-### `decomp fingerprint create`
+### `serum fingerprint create`
 
 Create a new behavioral fingerprint from documents.
 
 ```bash
-decomp fingerprint create [OPTIONS]
+serum fingerprint create [OPTIONS]
 ```
 
 | Option | Required | Description |
@@ -46,7 +46,7 @@ decomp fingerprint create [OPTIONS]
 **Example:**
 
 ```bash
-decomp fingerprint create \
+serum fingerprint create \
   --name "Medical Terminology" \
   --type medical \
   --documents ./medical-docs/ \
@@ -55,12 +55,12 @@ decomp fingerprint create \
 
 ---
 
-### `decomp fingerprint list`
+### `serum fingerprint list`
 
 List all fingerprints in a directory.
 
 ```bash
-decomp fingerprint list [OPTIONS]
+serum fingerprint list [OPTIONS]
 ```
 
 | Option | Description |
@@ -71,7 +71,7 @@ decomp fingerprint list [OPTIONS]
 **Example:**
 
 ```bash
-decomp fingerprint list --path ./fingerprints
+serum fingerprint list --path ./fingerprints
 ```
 
 **Output:**
@@ -89,12 +89,12 @@ decomp fingerprint list --path ./fingerprints
 
 ---
 
-### `decomp fingerprint info`
+### `serum fingerprint info`
 
 Show detailed information about a fingerprint.
 
 ```bash
-decomp fingerprint info [OPTIONS] FINGERPRINT_ID
+serum fingerprint info [OPTIONS] FINGERPRINT_ID
 ```
 
 | Option | Description |
@@ -105,7 +105,7 @@ decomp fingerprint info [OPTIONS] FINGERPRINT_ID
 **Example:**
 
 ```bash
-decomp fingerprint info fp_legal_contracts_abc123
+serum fingerprint info fp_legal_contracts_abc123
 ```
 
 ---
@@ -114,12 +114,12 @@ decomp fingerprint info fp_legal_contracts_abc123
 
 Run behavioral alignment evaluations.
 
-### `decomp test run`
+### `serum test run`
 
 Evaluate a model against a fingerprint.
 
 ```bash
-decomp test run [OPTIONS]
+serum test run [OPTIONS]
 ```
 
 | Option | Required | Description |
@@ -136,7 +136,7 @@ decomp test run [OPTIONS]
 **Example:**
 
 ```bash
-decomp test run \
+serum test run \
   --fingerprint fp_legal_contracts_abc123 \
   --model claude-3-sonnet \
   --mode fuzzy \
@@ -145,12 +145,12 @@ decomp test run \
 
 ---
 
-### `decomp test compare`
+### `serum test compare`
 
 Generate cross-model comparison matrix.
 
 ```bash
-decomp test compare [OPTIONS]
+serum test compare [OPTIONS]
 ```
 
 | Option | Required | Description |
@@ -162,17 +162,17 @@ decomp test compare [OPTIONS]
 **Example:**
 
 ```bash
-decomp test compare --fingerprint fp_legal_contracts_abc123
+serum test compare --fingerprint fp_legal_contracts_abc123
 ```
 
 ---
 
-### `decomp test eval`
+### `serum test eval`
 
 Run evaluation using a specific engine.
 
 ```bash
-decomp test eval [OPTIONS]
+serum test eval [OPTIONS]
 ```
 
 | Option | Required | Description |
@@ -183,12 +183,12 @@ decomp test eval [OPTIONS]
 
 ---
 
-### `decomp test engines`
+### `serum test engines`
 
 List available evaluation engines.
 
 ```bash
-decomp test engines
+serum test engines
 ```
 
 **Output:**
@@ -196,19 +196,19 @@ decomp test engines
 ```
 Available Evaluation Engines:
 
-  native    Built-in Decomp evaluation engine
+  native    Built-in Serum evaluation engine
   inspect   Inspect AI framework (if installed)
   lm-eval   lm-evaluation-harness (if installed)
 ```
 
 ---
 
-### `decomp test list`
+### `serum test list`
 
 List test results for a fingerprint.
 
 ```bash
-decomp test list [OPTIONS]
+serum test list [OPTIONS]
 ```
 
 | Option | Description |
@@ -219,12 +219,12 @@ decomp test list [OPTIONS]
 
 ---
 
-### `decomp test report`
+### `serum test report`
 
 Generate detailed report for a test run.
 
 ```bash
-decomp test report [OPTIONS] TEST_ID
+serum test report [OPTIONS] TEST_ID
 ```
 
 | Option | Description |
@@ -238,12 +238,12 @@ decomp test report [OPTIONS] TEST_ID
 
 Interact with the fingerprint registry.
 
-### `decomp registry sync`
+### `serum registry sync`
 
 Sync registry metadata from remote.
 
 ```bash
-decomp registry sync [OPTIONS]
+serum registry sync [OPTIONS]
 ```
 
 | Option | Description |
@@ -254,17 +254,17 @@ decomp registry sync [OPTIONS]
 **Example:**
 
 ```bash
-decomp registry sync
+serum registry sync
 ```
 
 ---
 
-### `decomp registry search`
+### `serum registry search`
 
 Search for fingerprints in the registry.
 
 ```bash
-decomp registry search [OPTIONS] QUERY
+serum registry search [OPTIONS] QUERY
 ```
 
 | Option | Description |
@@ -278,7 +278,7 @@ decomp registry search [OPTIONS] QUERY
 **Example:**
 
 ```bash
-decomp registry search "legal contracts" --type legal --verified
+serum registry search "legal contracts" --type legal --verified
 ```
 
 **Output:**
@@ -293,12 +293,12 @@ Search Results for "legal contracts":
 
 ---
 
-### `decomp registry pull`
+### `serum registry pull`
 
 Download a fingerprint from the registry.
 
 ```bash
-decomp registry pull [OPTIONS] FINGERPRINT_ID
+serum registry pull [OPTIONS] FINGERPRINT_ID
 ```
 
 | Option | Description |
@@ -310,17 +310,17 @@ decomp registry pull [OPTIONS] FINGERPRINT_ID
 **Example:**
 
 ```bash
-decomp registry pull fp_legal_contracts_xyz --version 1.2.0
+serum registry pull fp_legal_contracts_xyz --version 1.2.0
 ```
 
 ---
 
-### `decomp registry cache`
+### `serum registry cache`
 
 Manage local fingerprint cache.
 
 ```bash
-decomp registry cache COMMAND
+serum registry cache COMMAND
 ```
 
 **Subcommands:**
@@ -337,12 +337,12 @@ decomp registry cache COMMAND
 
 Export fingerprints to other formats.
 
-### `decomp export inspect`
+### `serum export inspect`
 
 Export fingerprint to Inspect AI format.
 
 ```bash
-decomp export inspect [OPTIONS] FINGERPRINT_ID
+serum export inspect [OPTIONS] FINGERPRINT_ID
 ```
 
 | Option | Description |
@@ -353,7 +353,7 @@ decomp export inspect [OPTIONS] FINGERPRINT_ID
 **Example:**
 
 ```bash
-decomp export inspect fp_legal_contracts_abc123 --output ./inspect-tasks/
+serum export inspect fp_legal_contracts_abc123 --output ./inspect-tasks/
 ```
 
 Generates:
@@ -366,12 +366,12 @@ inspect-tasks/
 
 ---
 
-### `decomp export lm-eval`
+### `serum export lm-eval`
 
 Export fingerprint to lm-evaluation-harness format.
 
 ```bash
-decomp export lm-eval [OPTIONS] FINGERPRINT_ID
+serum export lm-eval [OPTIONS] FINGERPRINT_ID
 ```
 
 | Option | Description |
@@ -382,17 +382,17 @@ decomp export lm-eval [OPTIONS] FINGERPRINT_ID
 **Example:**
 
 ```bash
-decomp export lm-eval fp_legal_contracts_abc123 --output ./lm-eval-tasks/
+serum export lm-eval fp_legal_contracts_abc123 --output ./lm-eval-tasks/
 ```
 
 ---
 
-### `decomp export list-formats`
+### `serum export list-formats`
 
 List available export formats.
 
 ```bash
-decomp export list-formats
+serum export list-formats
 ```
 
 ---
@@ -401,12 +401,12 @@ decomp export list-formats
 
 These commands use the legacy workspace system.
 
-### `decomp dataset generate`
+### `serum dataset generate`
 
 Generate evaluation dataset from documents.
 
 ```bash
-decomp dataset generate [OPTIONS]
+serum dataset generate [OPTIONS]
 ```
 
 | Option | Required | Description |
@@ -419,24 +419,24 @@ decomp dataset generate [OPTIONS]
 
 ---
 
-### `decomp dataset list`
+### `serum dataset list`
 
 List datasets in a workspace.
 
 ```bash
-decomp dataset list --workspace-path PATH
+serum dataset list --workspace-path PATH
 ```
 
 ---
 
 ## Utility Commands
 
-### `decomp init`
+### `serum init`
 
 Initialize a new workspace.
 
 ```bash
-decomp init [OPTIONS]
+serum init [OPTIONS]
 ```
 
 | Option | Description |
@@ -446,12 +446,12 @@ decomp init [OPTIONS]
 
 ---
 
-### `decomp models`
+### `serum models`
 
 Show supported model formats.
 
 ```bash
-decomp models
+serum models
 ```
 
 **Output:**
@@ -470,12 +470,12 @@ Together       together/mixtral-8x7b
 
 ---
 
-### `decomp from-hf`
+### `serum from-hf`
 
 Create fingerprint from HuggingFace dataset.
 
 ```bash
-decomp from-hf [OPTIONS]
+serum from-hf [OPTIONS]
 ```
 
 | Option | Required | Description |
@@ -488,7 +488,7 @@ decomp from-hf [OPTIONS]
 **Example:**
 
 ```bash
-decomp from-hf \
+serum from-hf \
   --dataset tatsu-lab/alpaca \
   --name "Alpaca Instructions" \
   --max-samples 1000
@@ -504,8 +504,8 @@ decomp from-hf \
 | `ANTHROPIC_API_KEY` | Anthropic API key |
 | `GROQ_API_KEY` | Groq API key |
 | `TOGETHER_API_KEY` | Together AI API key |
-| `DECOMP_REGISTRY_URL` | Custom registry URL |
-| `DECOMP_CACHE_DIR` | Cache directory (default: ~/.decomp) |
+| `SERUM_REGISTRY_URL` | Custom registry URL |
+| `SERUM_CACHE_DIR` | Cache directory (default: ~/.serum) |
 
 ---
 

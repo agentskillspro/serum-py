@@ -8,7 +8,7 @@ Create your first behavioral fingerprint and evaluate a model in minutes.
 
 Before starting, ensure you have:
 
-- Decomp installed ([Installation Guide](getting-started.md))
+- Serum installed ([Installation Guide](getting-started.md))
 - SpaCy model downloaded: `python -m spacy download en_core_web_sm`
 - An API key set: `export OPENAI_API_KEY="sk-..."`
 
@@ -20,16 +20,16 @@ The fastest way to get started is using a fingerprint from the community registr
 
 ```bash
 # Sync the registry (downloads metadata only)
-decomp registry sync
+serum registry sync
 
 # Search for fingerprints
-decomp registry search "legal"
+serum registry search "legal"
 
 # Pull a fingerprint
-decomp registry pull fp_legal_contracts_abc123
+serum registry pull fp_legal_contracts_abc123
 
 # Evaluate your model against it
-decomp test run \
+serum test run \
   --fingerprint ./fp_legal_contracts_abc123 \
   --model gpt-4o
 ```
@@ -66,7 +66,7 @@ customer lists, and proprietary technology.
 === "CLI"
 
     ```bash
-    decomp fingerprint create \
+    serum fingerprint create \
       --name "Legal NDAs" \
       --type legal \
       --documents ./documents/ \
@@ -78,7 +78,7 @@ customer lists, and proprietary technology.
 
     ```python
     import asyncio
-    from decomp.fingerprint import DomainFingerprintManager
+    from serum.fingerprint import DomainFingerprintManager
 
     async def main():
         manager = DomainFingerprintManager("./fingerprints")
@@ -111,7 +111,7 @@ This generates:
 === "CLI"
 
     ```bash
-    decomp test run \
+    serum test run \
       --fingerprint fp_legal_ndas_abc123 \
       --model claude-3-sonnet \
       --mode fuzzy
@@ -120,7 +120,7 @@ This generates:
 === "Python"
 
     ```python
-    from decomp.fingerprint import CrossModelTester
+    from serum.fingerprint import CrossModelTester
 
     async def evaluate():
         tester = CrossModelTester("./fingerprints", "./results")
@@ -145,10 +145,10 @@ This generates:
 
 ```bash
 # List all test results
-decomp test list --fingerprint fp_legal_ndas_abc123
+serum test list --fingerprint fp_legal_ndas_abc123
 
 # View detailed report
-decomp test report --test-id test_xyz123
+serum test report --test-id test_xyz123
 ```
 
 Example output:
@@ -183,12 +183,12 @@ Evaluate several models against the same fingerprint:
 
 ```bash
 # Run tests for multiple models
-decomp test run --fingerprint fp_legal_ndas_abc123 --model gpt-4o
-decomp test run --fingerprint fp_legal_ndas_abc123 --model claude-3-opus
-decomp test run --fingerprint fp_legal_ndas_abc123 --model llama-3.1-70b
+serum test run --fingerprint fp_legal_ndas_abc123 --model gpt-4o
+serum test run --fingerprint fp_legal_ndas_abc123 --model claude-3-opus
+serum test run --fingerprint fp_legal_ndas_abc123 --model llama-3.1-70b
 
 # Generate comparison matrix
-decomp test compare --fingerprint fp_legal_ndas_abc123
+serum test compare --fingerprint fp_legal_ndas_abc123
 ```
 
 Output:

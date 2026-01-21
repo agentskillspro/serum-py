@@ -1,12 +1,12 @@
 # Integrations Overview
 
-Decomp integrates with various LLM providers, evaluation frameworks, and data sources.
+Serum integrates with various LLM providers, evaluation frameworks, and data sources.
 
 ---
 
 ## LLM Providers
 
-Decomp uses [LiteLLM](https://github.com/BerriAI/litellm) for unified access to 100+ LLM providers.
+Serum uses [LiteLLM](https://github.com/BerriAI/litellm) for unified access to 100+ LLM providers.
 
 ### Supported Providers
 
@@ -49,8 +49,8 @@ ollama serve
 # Pull a model
 ollama pull llama3
 
-# Use with Decomp
-decomp test run \
+# Use with Serum
+serum test run \
   --fingerprint fp_abc \
   --model ollama/llama3
 ```
@@ -66,7 +66,7 @@ decomp test run \
 **Export fingerprints to Inspect format:**
 
 ```bash
-decomp export inspect fp_legal_contracts_abc --output ./inspect-tasks/
+serum export inspect fp_legal_contracts_abc --output ./inspect-tasks/
 ```
 
 **Run with Inspect:**
@@ -84,7 +84,7 @@ See [Inspect AI Integration](integrations-inspect.md) for details.
 **Export fingerprints to lm-eval format:**
 
 ```bash
-decomp export lm-eval fp_legal_contracts_abc --output ./lm-eval-tasks/
+serum export lm-eval fp_legal_contracts_abc --output ./lm-eval-tasks/
 ```
 
 **Run with lm-eval:**
@@ -106,13 +106,13 @@ Import existing datasets from HuggingFace as behavioral fingerprints.
 **Install HuggingFace support:**
 
 ```bash
-pip install 'decomp[hf]'
+pip install 'serum[hf]'
 ```
 
 **Import a dataset:**
 
 ```bash
-decomp from-hf \
+serum from-hf \
   --dataset tatsu-lab/alpaca \
   --name "Alpaca Instructions" \
   --max-samples 2000
@@ -139,7 +139,7 @@ See [HuggingFace Integration](integrations-hf.md) for details.
 Free, local embeddings using [sentence-transformers](https://www.sbert.net/).
 
 ```python
-from decomp.embeddings import SentenceTransformerEmbedder
+from serum.embeddings import SentenceTransformerEmbedder
 
 embedder = SentenceTransformerEmbedder(
     model_name="all-MiniLM-L6-v2"
@@ -157,7 +157,7 @@ embedder = SentenceTransformerEmbedder(
 API-based embeddings through LiteLLM.
 
 ```python
-from decomp.embeddings import LiteLLMEmbedder
+from serum.embeddings import LiteLLMEmbedder
 
 embedder = LiteLLMEmbedder(
     model="text-embedding-3-small",
@@ -177,7 +177,7 @@ embedder = LiteLLMEmbedder(
 
 ### SpaCy
 
-Decomp uses [SpaCy](https://spacy.io/) for document processing:
+Serum uses [SpaCy](https://spacy.io/) for document processing:
 
 - Sentence segmentation
 - Document chunking
@@ -225,20 +225,20 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Decomp
+      - name: Install Serum
         run: |
-          pip install decomp
+          pip install serum
           python -m spacy download en_core_web_sm
 
       - name: Sync Registry
-        run: decomp registry sync
+        run: serum registry sync
 
       - name: Run Evaluation
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          decomp registry pull fp_legal_contracts_abc
-          decomp test run \
+          serum registry pull fp_legal_contracts_abc
+          serum test run \
             --fingerprint ./fp_legal_contracts_abc \
             --model gpt-4o \
             --output ./results/
@@ -256,11 +256,11 @@ jobs:
 evaluate:
   image: python:3.11
   script:
-    - pip install decomp
+    - pip install serum
     - python -m spacy download en_core_web_sm
-    - decomp registry sync
-    - decomp registry pull fp_legal_contracts_abc
-    - decomp test run --fingerprint ./fp_legal_contracts_abc --model gpt-4o
+    - serum registry sync
+    - serum registry pull fp_legal_contracts_abc
+    - serum test run --fingerprint ./fp_legal_contracts_abc --model gpt-4o
   artifacts:
     paths:
       - results/
@@ -272,5 +272,5 @@ evaluate:
 
 For programmatic integration, see:
 
-- [Python API](python-api.md) - Core Decomp API
+- [Python API](python-api.md) - Core Serum API
 - [CLI Reference](cli-reference.md) - Command-line interface

@@ -18,7 +18,7 @@ Behavioral fingerprints are versioned, standardized evaluation suites that captu
 
 ```python
 import asyncio
-from decomp.fingerprint import DomainFingerprintManager
+from serum.fingerprint import DomainFingerprintManager
 
 async def create_fingerprint():
     manager = DomainFingerprintManager("./my_fingerprints")
@@ -97,7 +97,7 @@ async def create_domain_optimized_fingerprint(domain_type: str):
 
 ### Semantic Versioning
 
-Decomp uses semantic versioning (MAJOR.MINOR.PATCH) for behavioral fingerprints:
+Serum uses semantic versioning (MAJOR.MINOR.PATCH) for behavioral fingerprints:
 
 - **MAJOR** (1.0.0 → 2.0.0): Breaking changes, incompatible evaluation suites
 - **MINOR** (1.0.0 → 1.1.0): New documents/features, backward compatible
@@ -106,7 +106,7 @@ Decomp uses semantic versioning (MAJOR.MINOR.PATCH) for behavioral fingerprints:
 ### Version Updates
 
 ```python
-from decomp.models.fingerprint import VersionType
+from serum.models.fingerprint import VersionType
 
 async def update_fingerprint_examples():
     # MINOR update: Add new documents

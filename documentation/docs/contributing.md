@@ -1,6 +1,6 @@
 # Contributing
 
-Guidelines for contributing to Decomp and the fingerprint registry.
+Guidelines for contributing to Serum and the fingerprint registry.
 
 ---
 
@@ -8,9 +8,9 @@ Guidelines for contributing to Decomp and the fingerprint registry.
 
 | Type | Description | Where |
 |------|-------------|-------|
-| **Code** | Bug fixes, features, improvements | [decomp](https://github.com/anthropics/decomp) |
-| **Fingerprints** | Share behavioral fingerprints | [decomp-registry](https://github.com/anthropics/decomp-registry) |
-| **Documentation** | Improve docs, add examples | [decomp/docs](https://github.com/anthropics/decomp) |
+| **Code** | Bug fixes, features, improvements | [serum](https://github.com/anthropics/serum) |
+| **Fingerprints** | Share behavioral fingerprints | [serum-registry](https://github.com/anthropics/serum-registry) |
+| **Documentation** | Improve docs, add examples | [serum/docs](https://github.com/anthropics/serum) |
 | **Issues** | Report bugs, request features | GitHub Issues |
 
 ---
@@ -27,8 +27,8 @@ Guidelines for contributing to Decomp and the fingerprint registry.
 
 ```bash
 # Clone the repository
-git clone https://github.com/anthropics/decomp.git
-cd decomp
+git clone https://github.com/anthropics/serum.git
+cd serum
 
 # Install dependencies
 uv sync --extra dev
@@ -44,10 +44,10 @@ uv run python -m spacy download en_core_web_sm
 uv run pytest
 
 # Run linting
-uv run flake8 decomp/
+uv run flake8 serum/
 
 # Run type checking
-uv run mypy decomp/
+uv run mypy serum/
 ```
 
 ---
@@ -95,13 +95,13 @@ refactor: simplify fingerprint versioning logic
 
 ```bash
 # Format code
-uv run black decomp/
+uv run black serum/
 
 # Check linting
-uv run flake8 decomp/
+uv run flake8 serum/
 
 # Check types
-uv run mypy decomp/
+uv run mypy serum/
 ```
 
 ### Example
@@ -164,7 +164,7 @@ async def create_fingerprint(
 ### Test Organization
 
 ```
-decomp/tests/
+serum/tests/
 ├── conftest.py           # Shared fixtures
 ├── test_helpers.py       # Utility function tests
 ├── test_reporting.py     # Report generation tests
@@ -179,13 +179,13 @@ decomp/tests/
 uv run pytest
 
 # Run with coverage
-uv run pytest --cov=decomp
+uv run pytest --cov=serum
 
 # Run specific file
-uv run pytest decomp/tests/test_helpers.py
+uv run pytest serum/tests/test_helpers.py
 
 # Run specific test
-uv run pytest decomp/tests/test_helpers.py::test_cosine_similarity -v
+uv run pytest serum/tests/test_helpers.py::test_cosine_similarity -v
 
 # Run async tests
 uv run pytest --asyncio-mode=auto
@@ -195,7 +195,7 @@ uv run pytest --asyncio-mode=auto
 
 ```python
 import pytest
-from decomp.utils.helpers import cosine_similarity
+from serum.utils.helpers import cosine_similarity
 
 
 class TestCosineSimilarity:
@@ -240,7 +240,7 @@ Contributed fingerprints should meet these criteria:
 1. **Create your fingerprint**
 
     ```bash
-    decomp fingerprint create \
+    serum fingerprint create \
       --name "My Domain" \
       --type general \
       --documents ./my-docs/
@@ -249,15 +249,15 @@ Contributed fingerprints should meet these criteria:
 2. **Fork the registry**
 
     ```bash
-    git clone https://github.com/YOUR_USERNAME/decomp-registry.git
-    cd decomp-registry
+    git clone https://github.com/YOUR_USERNAME/serum-registry.git
+    cd serum-registry
     uv sync
     ```
 
 3. **Add your fingerprint**
 
     ```bash
-    uv run decomp-registry fingerprint add ./my-fingerprint \
+    uv run serum-registry fingerprint add ./my-fingerprint \
       --name "My Domain" \
       --type general \
       --tags "tag1,tag2"
@@ -296,7 +296,7 @@ Visit `http://localhost:8000` to preview.
 === "CLI"
 
     ```bash
-    decomp fingerprint create --name "Test"
+    serum fingerprint create --name "Test"
     ```
 
 === "Python"
@@ -320,8 +320,8 @@ Visit `http://localhost:8000` to preview.
 
 - [ ] Code follows the style guide
 - [ ] All tests pass (`uv run pytest`)
-- [ ] Linting passes (`uv run flake8 decomp/`)
-- [ ] Type checking passes (`uv run mypy decomp/`)
+- [ ] Linting passes (`uv run flake8 serum/`)
+- [ ] Type checking passes (`uv run mypy serum/`)
 - [ ] Documentation updated if needed
 - [ ] Commit messages follow convention
 
@@ -358,7 +358,7 @@ Describe how you tested the changes.
 
 Include:
 
-- Decomp version (`decomp --version`)
+- Serum version (`serum --version`)
 - Python version
 - Operating system
 - Steps to reproduce
@@ -389,10 +389,10 @@ Include:
 
 - **GitHub Issues**: Bug reports and feature requests
 - **Discussions**: Questions and ideas
-- **Documentation**: [decomp docs](https://anthropics.github.io/decomp/)
+- **Documentation**: [serum docs](https://anthropics.github.io/serum/)
 
 ---
 
 ## License
 
-Decomp is released under the MIT License. By contributing, you agree that your contributions will be licensed under the same license.
+Serum is released under the MIT License. By contributing, you agree that your contributions will be licensed under the same license.

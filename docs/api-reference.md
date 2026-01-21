@@ -1,6 +1,6 @@
 # API Reference
 
-Complete Python API documentation for Decomp.
+Complete Python API documentation for Serum.
 
 ## Core Classes
 
@@ -9,7 +9,7 @@ Complete Python API documentation for Decomp.
 Manages domain fingerprint creation, versioning, and updates.
 
 ```python
-from decomp.fingerprint import DomainFingerprintManager
+from serum.fingerprint import DomainFingerprintManager
 ```
 
 #### `__init__(fingerprint_root: str)`
@@ -102,7 +102,7 @@ async def update_fingerprint(
 
 **Example:**
 ```python
-from decomp.models.fingerprint import VersionType
+from serum.models.fingerprint import VersionType
 
 new_version = await manager.update_fingerprint(
     fingerprint_id="fp_legal_abc123",
@@ -152,7 +152,7 @@ for fp in fingerprints:
 Handles cross-model compatibility testing against domain fingerprints.
 
 ```python
-from decomp.fingerprint import CrossModelTester
+from serum.fingerprint import CrossModelTester
 ```
 
 #### `__init__(fingerprint_root: str, test_results_root: str)`
@@ -253,7 +253,7 @@ for rec in report['recommendations']:
 Generates instruction datasets from documents.
 
 ```python
-from decomp import DatasetGenerator, DatasetConfig
+from serum import DatasetGenerator, DatasetConfig
 ```
 
 #### `__init__(config: DatasetConfig, workspace_path: str)`
@@ -321,7 +321,7 @@ dataset_name = await generator.create_dataset(
 Core fingerprinting service with strict and fuzzy modes.
 
 ```python
-from decomp import Fingerprinter, Config
+from serum import Fingerprinter, Config
 ```
 
 #### `__init__(config: Config, workspace_path: str)`
@@ -384,7 +384,7 @@ similarity = results["drift_report"]["summary"]["average_semantic_similarity"]
 Configuration for fingerprinting service.
 
 ```python
-from decomp import Config
+from serum import Config
 
 config = Config(
     provider_url="https://api.openai.com/v1",
@@ -408,7 +408,7 @@ config = Config(
 Configuration for dataset generation.
 
 ```python
-from decomp import DatasetConfig
+from serum import DatasetConfig
 
 config = DatasetConfig(
     model="gpt-4",
@@ -431,7 +431,7 @@ config = DatasetConfig(
 ### Semantic Analysis
 
 ```python
-from decomp import (
+from serum import (
     cosine_similarity,
     calculate_semantic_consistency,
     extract_numeric_score,
@@ -465,7 +465,7 @@ keywords = identify_domain_keywords(
 ### Model Provenance
 
 ```python
-from decomp.models.fingerprint import ModelProvenance
+from serum.models.fingerprint import ModelProvenance
 
 provenance = ModelProvenance(
     model_name="gpt-4",
@@ -479,7 +479,7 @@ provenance = ModelProvenance(
 ### Version Types
 
 ```python
-from decomp.models.fingerprint import VersionType
+from serum.models.fingerprint import VersionType
 
 # Version increment types
 VersionType.MAJOR    # Breaking changes
@@ -494,8 +494,8 @@ VersionType.PATCH    # Bug fixes
 ### Custom Exceptions
 
 ```python
-from decomp.core.fingerprint import FingerprintException
-from decomp.dataset.generator import DatasetException
+from serum.core.fingerprint import FingerprintException
+from serum.dataset.generator import DatasetException
 
 try:
     results = await fingerprinter.strict_mode("dataset_name")
@@ -534,8 +534,8 @@ asyncio.run(main())
 
 ```python
 import asyncio
-from decomp.fingerprint import DomainFingerprintManager, CrossModelTester
-from decomp.models.fingerprint import VersionType
+from serum.fingerprint import DomainFingerprintManager, CrossModelTester
+from serum.models.fingerprint import VersionType
 
 async def complete_example():
     # Initialize managers
