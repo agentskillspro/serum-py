@@ -135,19 +135,29 @@ Serum follows a behavioral evaluation pipeline inspired by safety research:
 - Pull fingerprints on-demand
 - Export to Inspect AI and lm-eval formats
 
+### Web Dashboard
+
+- Visual fingerprint management
+- Real-time evaluation progress
+- Compatibility heatmaps and charts
+- Export to HuggingFace Hub directly
+
 ---
 
 ## Installation
 
 ```bash
-# Install with pip
-pip install serum
+# Install uv (if not already installed)
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Or with uv (recommended)
+# Install serum
 uv add serum
 
 # Install required SpaCy model
-python -m spacy download en_core_web_sm
+uv run python -m spacy download en_core_web_sm
+
+# Optional: Install with dashboard support
+uv add 'serum[dashboard]'
 ```
 
 See [Getting Started](getting-started.md) for detailed installation instructions.
@@ -189,6 +199,14 @@ See [Getting Started](getting-started.md) for detailed installation instructions
     Use and contribute to the community fingerprint registry
 
     [:octicons-arrow-right-24: Registry Guide](registry.md)
+
+-   :material-view-dashboard:{ .lg .middle } **Dashboard**
+
+    ---
+
+    Web-based UI for managing fingerprints and evaluations
+
+    [:octicons-arrow-right-24: Dashboard Guide](dashboard.md)
 
 </div>
 

@@ -170,6 +170,28 @@ serum registry pull fp_abc123 --export-format inspect
 serum registry pull fp_abc123 --output ./my-fingerprints/
 ```
 
+### Push
+
+Push a fingerprint to the registry:
+
+```bash
+# Push fingerprint to registry
+serum registry push ./fingerprints/fp_legal_abc \
+  --name "Legal Contracts" \
+  --tags "legal,contracts,nda" \
+  --description "Behavioral evaluation for legal contract analysis"
+
+# Push as private (requires authentication)
+serum registry push ./fingerprints/fp_abc --private
+
+# Overwrite existing entry
+serum registry push ./fingerprints/fp_abc --force
+```
+
+!!! tip "Alternative: HuggingFace Hub"
+    You can also share fingerprints via HuggingFace Hub using `serum push-hf`.
+    See [HuggingFace Export](integrations-hf-export.md) for details.
+
 ### Cache Management
 
 ```bash

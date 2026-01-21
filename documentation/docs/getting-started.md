@@ -14,22 +14,22 @@ This guide covers installing Serum and setting up your environment.
 
 ## Installation Methods
 
-### Using pip (standard)
-
-```bash
-pip install serum
-```
-
 ### Using uv (recommended)
 
 [uv](https://github.com/astral-sh/uv) is a fast Python package manager:
 
 ```bash
-# Install uv
+# Install uv (if not already installed)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Install serum
 uv add serum
+```
+
+### Using pip
+
+```bash
+pip install serum
 ```
 
 ### From source (development)
@@ -37,7 +37,7 @@ uv add serum
 ```bash
 git clone https://github.com/anthropics/serum.git
 cd serum
-uv sync
+uv sync --extra dev
 ```
 
 ---
@@ -47,6 +47,12 @@ uv sync
 ### Install SpaCy Model
 
 Serum uses SpaCy for document chunking. Install the required model:
+
+```bash
+uv run python -m spacy download en_core_web_sm
+```
+
+Or with pip:
 
 ```bash
 python -m spacy download en_core_web_sm
@@ -88,12 +94,28 @@ Set your LLM provider API keys as environment variables:
 
 ### HuggingFace Integration
 
-To import datasets from HuggingFace:
+To import/export datasets from HuggingFace Hub:
 
 ```bash
-pip install 'serum[hf]'
-# or
 uv add 'serum[hf]'
+```
+
+### Dashboard
+
+To use the web-based dashboard:
+
+```bash
+uv add 'serum[dashboard]'
+```
+
+This installs FastAPI, uvicorn, and WebSocket dependencies.
+
+### All Extras
+
+Install all optional features:
+
+```bash
+uv add 'serum[hf,dashboard]'
 ```
 
 ### Development Dependencies
@@ -114,10 +136,10 @@ Check that Serum is installed correctly:
 
 ```bash
 # Check CLI
-serum --version
+uv run serum --version
 
 # Check Python import
-python -c "from serum.fingerprint import DomainFingerprintManager; print('OK')"
+uv run python -c "from serum.fingerprint import DomainFingerprintManager; print('OK')"
 ```
 
 Expected output:
@@ -125,6 +147,13 @@ Expected output:
 ```
 serum 0.1.0
 OK
+```
+
+Or if installed globally with pip:
+
+```bash
+serum --version
+python -c "from serum.fingerprint import DomainFingerprintManager; print('OK')"
 ```
 
 ---
@@ -169,3 +198,4 @@ After installation, Serum uses the following directories:
 - [Quick Start](quickstart.md) - Create your first behavioral fingerprint
 - [CLI Reference](cli-reference.md) - Learn the command-line interface
 - [Python API](python-api.md) - Use Serum programmatically
+- [Dashboard](dashboard.md) - Use the web-based UI

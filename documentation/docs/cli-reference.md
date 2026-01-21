@@ -333,9 +333,191 @@ serum registry cache COMMAND
 
 ---
 
+### `serum registry push`
+
+Push a fingerprint to the Serum registry.
+
+```bash
+serum registry push [OPTIONS] FINGERPRINT_PATH
+```
+
+| Option | Description |
+|--------|-------------|
+| `--name TEXT` | Override fingerprint name |
+| `--description TEXT` | Description for registry |
+| `--tags TEXT` | Comma-separated tags |
+| `--private` | Mark as private (requires authentication) |
+| `--force` | Overwrite existing entry |
+
+**Example:**
+
+```bash
+serum registry push ./fingerprints/fp_legal_abc \
+  --name "Legal Contracts" \
+  --tags "legal,contracts,nda" \
+  --description "Behavioral evaluation for legal contract analysis"
+```
+
+---
+
+### `serum registry config`
+
+Configure registry settings.
+
+```bash
+serum registry config [OPTIONS]
+```
+
+| Option | Description |
+|--------|-------------|
+| `--url TEXT` | Set registry URL |
+| `--token TEXT` | Set authentication token |
+| `--show` | Show current configuration |
+
+**Examples:**
+
+```bash
+# Show current config
+serum registry config --show
+
+# Set custom registry URL
+serum registry config --url https://my-registry.example.com
+```
+
+---
+
+## Dashboard Commands
+
+Web-based UI for managing fingerprints and evaluations.
+
+### `serum dashboard start`
+
+Start the dashboard server.
+
+```bash
+serum dashboard start [OPTIONS]
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--port, -p` | Port to listen on | 8000 |
+| `--host, -h` | Host to bind to | 127.0.0.1 |
+| `--fingerprints, -f` | Fingerprints directory | ./fingerprints |
+| `--results, -r` | Test results directory | ./test_results |
+| `--reload` | Enable hot reload (development) | False |
+
+**Examples:**
+
+```bash
+# Start on default port
+serum dashboard start
+
+# Start on custom port with specific directories
+serum dashboard start \
+  --port 3000 \
+  --fingerprints ./my-fingerprints \
+  --results ./my-results
+
+# Development mode with auto-reload
+serum dashboard start --reload
+```
+
+---
+
+### `serum dashboard info`
+
+Show current dashboard configuration.
+
+```bash
+serum dashboard info
+```
+
+**Output:**
+
+```
+Dashboard Configuration
+
+API Settings:
+  Host: 127.0.0.1
+  Port: 8000
+  Prefix: /api/v1
+
+Paths:
+  Fingerprints: ./fingerprints
+  Results: ./test_results
+
+Features:
+  Auth: Disabled
+  Rate Limit: Disabled
+```
+
+---
+
 ## Export Commands
 
 Export fingerprints to other formats.
+
+### `serum export huggingface`
+
+Push a behavioral fingerprint to HuggingFace Hub.
+
+```bash
+serum export huggingface [OPTIONS] FINGERPRINT_PATH
+```
+
+| Option | Description |
+|--------|-------------|
+| `--repo, -r` | HuggingFace repo ID (e.g., `username/dataset-name`) (required) |
+| `--version, -v` | Specific fingerprint version to push |
+| `--private` | Create private repository |
+| `--token` | HuggingFace API token (or use `HF_TOKEN` env var) |
+| `--message, -m` | Custom commit message |
+| `--create-pr` | Create pull request instead of direct push |
+| `--local-only` | Export locally without pushing |
+| `--output, -o` | Output directory for local export |
+
+**Examples:**
+
+```bash
+# Push to HuggingFace Hub
+serum export huggingface ./fingerprints/fp_legal_abc -r myuser/legal-eval
+
+# Push as private dataset
+serum export huggingface ./fingerprints/fp_legal_abc -r myuser/legal-eval --private
+
+# Export locally first (for review)
+serum export huggingface ./fingerprints/fp_legal_abc --local-only -o ./hf_export
+
+# Create PR instead of direct push
+serum export huggingface ./fingerprints/fp_legal_abc -r myorg/legal-eval --create-pr
+```
+
+---
+
+### `serum push-hf`
+
+Shorthand for pushing to HuggingFace Hub.
+
+```bash
+serum push-hf [OPTIONS] FINGERPRINT_PATH
+```
+
+| Option | Description |
+|--------|-------------|
+| `-r, --repo` | HuggingFace repo ID (required) |
+| `-v, --version` | Fingerprint version |
+| `--private` | Create private repository |
+| `--token` | HuggingFace API token |
+| `-m, --message` | Commit message |
+
+**Examples:**
+
+```bash
+serum push-hf ./fingerprints/fp_legal_abc -r myuser/legal-eval
+serum push-hf ./fingerprints/fp_legal_abc -r myuser/legal-eval --private
+```
+
+---
 
 ### `serum export inspect`
 
@@ -504,8 +686,13 @@ serum from-hf \
 | `ANTHROPIC_API_KEY` | Anthropic API key |
 | `GROQ_API_KEY` | Groq API key |
 | `TOGETHER_API_KEY` | Together AI API key |
+| `HF_TOKEN` | HuggingFace Hub API token |
 | `SERUM_REGISTRY_URL` | Custom registry URL |
 | `SERUM_CACHE_DIR` | Cache directory (default: ~/.serum) |
+| `SERUM_FINGERPRINT_ROOT` | Default fingerprints directory |
+| `SERUM_TEST_RESULTS_ROOT` | Default test results directory |
+| `SERUM_API_HOST` | Dashboard API host (default: 127.0.0.1) |
+| `SERUM_API_PORT` | Dashboard API port (default: 8000) |
 
 ---
 

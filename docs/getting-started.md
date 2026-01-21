@@ -10,19 +10,25 @@ This guide will walk you through setting up Serum and creating your first behavi
 
 ## Installation
 
-### 1. Install Serum
+### 1. Install uv (if not already installed)
 
 ```bash
-pip install serum
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-### 2. Install SpaCy Model
+### 2. Install Serum
 
 ```bash
-python -m spacy download en_core_web_sm
+uv add serum
 ```
 
-### 3. Verify Installation
+### 3. Install SpaCy Model
+
+```bash
+uv run python -m spacy download en_core_web_sm
+```
+
+### 4. Verify Installation
 
 ```python
 import asyncio
@@ -220,8 +226,8 @@ asyncio.run(generate_report())
 
 **ImportError: No module named 'spacy'**
 ```bash
-pip install spacy
-python -m spacy download en_core_web_sm
+uv add spacy
+uv run python -m spacy download en_core_web_sm
 ```
 
 **OpenAI API Error**

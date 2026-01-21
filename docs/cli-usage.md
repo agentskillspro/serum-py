@@ -5,14 +5,17 @@ Serum provides a comprehensive command-line interface for creating behavioral fi
 ## Installation & Setup
 
 ```bash
+# Install uv (if not already installed)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
 # Install Serum
-pip install serum
+uv add serum
 
 # Install SpaCy model
-python -m spacy download en_core_web_sm
+uv run python -m spacy download en_core_web_sm
 
 # Verify installation
-serum --help
+uv run serum --help
 ```
 
 ## Core Commands
@@ -391,10 +394,10 @@ echo "Pipeline complete!"
 **Command Not Found**
 ```bash
 # Ensure serum is installed
-pip list | grep serum
+uv pip list | grep serum
 
 # If not found, reinstall
-pip install --force-reinstall serum
+uv add --force-reinstall serum
 ```
 
 **API Key Issues**
@@ -475,8 +478,9 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install serum
-        python -m spacy download en_core_web_sm
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        uv add serum
+        uv run python -m spacy download en_core_web_sm
 
     - name: Run behavioral evaluation
       env:

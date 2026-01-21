@@ -126,7 +126,7 @@ class HFDatasetAdapter:
         except ImportError:
             raise ImportError(
                 "HuggingFace datasets library not installed. "
-                "Install with: pip install datasets"
+                "Install with: uv add 'serum[hf]'"
             )
 
         logger.info(f"Loading dataset: {self.dataset_id} (split={self.split})")

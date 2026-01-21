@@ -52,7 +52,7 @@ Serum follows a four-stage behavioral evaluation pipeline inspired by safety res
 ### Option 1: Use Community Fingerprints (Fastest)
 
 ```bash
-pip install serum
+uv add serum
 
 # Get pre-built behavioral fingerprints from the registry
 serum registry sync
@@ -66,8 +66,8 @@ serum run-test --fingerprint ./fingerprints/fp_legal_contracts --model gpt-4
 ### Option 2: Create Your Own Behavioral Fingerprint
 
 ```bash
-pip install serum
-python -m spacy download en_core_web_sm
+uv add serum
+uv run python -m spacy download en_core_web_sm
 
 # Create behavioral fingerprint from your documents
 serum create-fingerprint \
@@ -83,10 +83,18 @@ serum run-test --fingerprint ./fingerprints/my-legal --model claude-3-opus
 ## Installation
 
 ```bash
-pip install serum
+# Install uv if not already installed
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Install serum
+uv add serum
 
 # Required: SpaCy model for document processing
-python -m spacy download en_core_web_sm
+uv run python -m spacy download en_core_web_sm
+
+# Optional: Install with extras
+uv add 'serum[hf]'         # HuggingFace Hub integration
+uv add 'serum[dashboard]'  # Web dashboard
 ```
 
 ## Python API

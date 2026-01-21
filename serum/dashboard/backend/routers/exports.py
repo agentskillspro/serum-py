@@ -56,7 +56,7 @@ async def export_to_huggingface(
     except ImportError:
         raise HTTPException(
             status_code=500,
-            detail="huggingface_hub not installed. Install with: pip install 'serum[hf]'"
+            detail="huggingface_hub not installed. Install with: uv add 'serum[hf]'"
         )
 
     fp_root = settings.get_fingerprint_root()

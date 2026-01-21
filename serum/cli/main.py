@@ -681,7 +681,7 @@ def export_huggingface(fingerprint_path, repo, version, private, token,
         from ..export.hf_hub_exporter import HFHubExporter
     except ImportError:
         console.print("[red]Error: huggingface_hub not installed[/red]")
-        console.print("Install with: pip install 'serum[hf]'")
+        console.print("Install with: uv add 'serum[hf]'")
         return
 
     console.print(Panel.fit(
@@ -839,7 +839,7 @@ def from_huggingface(dataset_id, name, output, domain_type, split, max_samples,
         from ..integrations.huggingface import HFDatasetAdapter, list_presets as get_presets
     except ImportError:
         console.print("[red]Error: HuggingFace datasets not installed[/red]")
-        console.print("Install with: pip install 'serum[hf]'")
+        console.print("Install with: uv add 'serum[hf]'")
         return
 
     # List presets mode
@@ -914,7 +914,7 @@ def list_hf_presets():
         from ..integrations.huggingface import list_presets
     except ImportError:
         console.print("[red]Error: HuggingFace datasets not installed[/red]")
-        console.print("Install with: pip install 'serum[hf]'")
+        console.print("Install with: uv add 'serum[hf]'")
         return
 
     table = Table(title="HuggingFace Dataset Presets")
@@ -966,7 +966,7 @@ def start_dashboard(port, host, fingerprints, results, reload):
     except ImportError as e:
         console.print("[red]Error: Dashboard dependencies not installed[/red]")
         console.print(f"[dim]Missing: {e}[/dim]")
-        console.print("Install with: pip install 'serum[dashboard]'")
+        console.print("Install with: uv add 'serum[dashboard]'")
         return
 
     console.print(Panel.fit(
@@ -1017,7 +1017,7 @@ def dashboard_info():
         ))
     except ImportError:
         console.print("[red]Dashboard dependencies not installed[/red]")
-        console.print("Install with: pip install 'serum[dashboard]'")
+        console.print("Install with: uv add 'serum[dashboard]'")
 
 
 # =============================================================================

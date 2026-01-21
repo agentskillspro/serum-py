@@ -99,14 +99,14 @@ lm_eval --model hf \
 
 ## Data Sources
 
-### HuggingFace Datasets
+### HuggingFace Hub
 
-Import existing datasets from HuggingFace as behavioral fingerprints.
+Import datasets from HuggingFace as fingerprints, or push your fingerprints to HuggingFace Hub.
 
 **Install HuggingFace support:**
 
 ```bash
-pip install 'serum[hf]'
+uv add 'serum[hf]'
 ```
 
 **Import a dataset:**
@@ -118,7 +118,16 @@ serum from-hf \
   --max-samples 2000
 ```
 
-See [HuggingFace Integration](integrations-hf.md) for details.
+See [HuggingFace Import](integrations-hf.md) for importing datasets.
+
+**Push to HuggingFace Hub:**
+
+```bash
+export HF_TOKEN=hf_xxxxxxxxxxxxx
+serum push-hf ./fingerprints/fp_legal_abc -r myuser/legal-eval
+```
+
+See [HuggingFace Export](integrations-hf-export.md) for publishing fingerprints.
 
 ### Supported Dataset Presets
 
@@ -187,7 +196,7 @@ Serum uses [SpaCy](https://spacy.io/) for document processing:
 **Required model:**
 
 ```bash
-python -m spacy download en_core_web_sm
+uv run python -m spacy download en_core_web_sm
 ```
 
 ### Supported Document Formats
@@ -198,6 +207,33 @@ python -m spacy download en_core_web_sm
 | Markdown | `.md` | Stripped of formatting |
 | PDF | `.pdf` | Text extraction |
 | Word | `.docx` | Text extraction |
+
+---
+
+## Dashboard
+
+Web-based UI for managing fingerprints and running evaluations.
+
+**Install dashboard support:**
+
+```bash
+uv add 'serum[dashboard]'
+```
+
+**Start the dashboard:**
+
+```bash
+serum dashboard start --port 8000
+```
+
+**Features:**
+
+- Visual fingerprint management
+- Real-time evaluation progress via WebSocket
+- Compatibility heatmaps and drift timelines
+- Export to HuggingFace Hub, Inspect AI, and lm-eval
+
+See [Dashboard Guide](dashboard.md) for details.
 
 ---
 
@@ -220,25 +256,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
       - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+        run: uv python install 3.11
 
       - name: Install Serum
         run: |
-          pip install serum
-          python -m spacy download en_core_web_sm
+          uv add serum
+          uv run python -m spacy download en_core_web_sm
 
       - name: Sync Registry
-        run: serum registry sync
+        run: uv run serum registry sync
 
       - name: Run Evaluation
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          serum registry pull fp_legal_contracts_abc
-          serum test run \
+          uv run serum registry pull fp_legal_contracts_abc
+          uv run serum test run \
             --fingerprint ./fp_legal_contracts_abc \
             --model gpt-4o \
             --output ./results/
@@ -255,12 +292,15 @@ jobs:
 ```yaml
 evaluate:
   image: python:3.11
+  before_script:
+    - curl -LsSf https://astral.sh/uv/install.sh | sh
+    - source $HOME/.local/bin/env
   script:
-    - pip install serum
-    - python -m spacy download en_core_web_sm
-    - serum registry sync
-    - serum registry pull fp_legal_contracts_abc
-    - serum test run --fingerprint ./fp_legal_contracts_abc --model gpt-4o
+    - uv add serum
+    - uv run python -m spacy download en_core_web_sm
+    - uv run serum registry sync
+    - uv run serum registry pull fp_legal_contracts_abc
+    - uv run serum test run --fingerprint ./fp_legal_contracts_abc --model gpt-4o
   artifacts:
     paths:
       - results/

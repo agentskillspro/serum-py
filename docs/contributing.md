@@ -24,33 +24,32 @@ git clone https://github.com/your-username/serum.git
 cd serum
 ```
 
-Create a virtual environment:
+Install uv (if not already installed):
 
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
 Install in development mode:
 
 ```bash
-pip install -e .[dev]
-python -m spacy download en_core_web_sm
+uv sync --extra dev
+uv run python -m spacy download en_core_web_sm
 ```
 
 ### 2. Development Dependencies
 
-The development setup includes:
+The development setup includes all necessary tools via `uv sync --extra dev`. If you need additional packages:
 
 ```bash
-# Core dependencies (already included)
-pip install openai spacy numpy pydantic
+# Add a new dependency
+uv add <package-name>
 
-# Development tools
-pip install pytest pytest-asyncio black flake8 mypy
+# Add a dev dependency
+uv add --dev <package-name>
 
 # Optional for documentation
-pip install mkdocs mkdocs-material
+uv add --dev mkdocs mkdocs-material
 ```
 
 ### 3. Project Structure
@@ -77,16 +76,16 @@ serum/
 
 ```bash
 # Run all tests
-pytest
+uv run pytest
 
 # Run with coverage
-pytest --cov=serum --cov-report=html
+uv run pytest --cov=serum --cov-report=html
 
 # Run specific test file
-pytest tests/test_fingerprinter.py
+uv run pytest tests/test_fingerprinter.py
 
 # Run async tests
-pytest -v tests/test_async_*.py
+uv run pytest -v tests/test_async_*.py
 ```
 
 ### Writing Tests
@@ -147,10 +146,10 @@ We use Black for code formatting:
 
 ```bash
 # Format all code
-black serum/ tests/
+uv run black serum/ tests/
 
 # Check formatting
-black --check serum/ tests/
+uv run black --check serum/ tests/
 ```
 
 ### Linting
@@ -159,7 +158,7 @@ We use flake8 for linting:
 
 ```bash
 # Run linting
-flake8 serum/ tests/
+uv run flake8 serum/ tests/
 
 # Configuration in setup.cfg
 [flake8]

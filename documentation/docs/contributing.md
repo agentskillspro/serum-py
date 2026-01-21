@@ -279,8 +279,8 @@ Contributed fingerprints should meet these criteria:
 
 ```bash
 cd documentation
-pip install mkdocs-material mkdocstrings[python]
-mkdocs serve
+uv add mkdocs-material mkdocstrings[python]
+uv run mkdocs serve
 ```
 
 Visit `http://localhost:8000` to preview.

@@ -9,12 +9,13 @@ Import datasets from HuggingFace as behavioral fingerprints.
 Install Serum with HuggingFace support:
 
 ```bash
-pip install 'serum[hf]'
-# or
 uv add 'serum[hf]'
 ```
 
-This adds the `datasets` package from HuggingFace.
+This adds the `datasets` and `huggingface_hub` packages.
+
+!!! tip "Want to publish fingerprints?"
+    See [HuggingFace Export](integrations-hf-export.md) to push fingerprints to HuggingFace Hub.
 
 ---
 

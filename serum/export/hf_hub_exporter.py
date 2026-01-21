@@ -76,7 +76,7 @@ class HFHubExporter(BaseExporter):
             except ImportError:
                 raise ImportError(
                     "huggingface_hub not installed. "
-                    "Install with: pip install 'serum[hf]'"
+                    "Install with: uv add 'serum[hf]'"
                 )
             self._api = HfApi(token=self._token)
         return self._api
@@ -429,7 +429,7 @@ print(dataset["train"][0])
 
 ```bash
 # Install serum
-pip install serum
+uv add serum
 
 # Run evaluation against your model
 serum test eval ./fingerprints/{task_name} -m openai/gpt-4 --mode fuzzy

@@ -188,7 +188,7 @@ def search_registry(query, domain_type, tag, limit):
             console.print(f"[dim]{result.stderr}[/dim]")
     except FileNotFoundError:
         console.print("[red]serum-registry not installed.[/red]")
-        console.print("Install it with: pip install serum-registry")
+        console.print("Install it with: uv add serum-registry")
 
 
 @registry.command("pull")
@@ -277,7 +277,7 @@ def push_fingerprint(fingerprint_path, name, domain_type, description, version, 
             console.print("  4. git push (or create a PR)")
     except FileNotFoundError:
         console.print("[red]serum-registry not installed.[/red]")
-        console.print("Install it with: pip install serum-registry")
+        console.print("Install it with: uv add serum-registry")
 
 
 @registry.command("list")

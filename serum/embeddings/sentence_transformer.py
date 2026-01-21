@@ -54,7 +54,7 @@ class SentenceTransformerEmbedder(BaseEmbedder):
             except ImportError:
                 raise ImportError(
                     "sentence-transformers is required. "
-                    "Install with: pip install sentence-transformers"
+                    "Install with: uv add sentence-transformers"
                 )
 
     @property

@@ -66,12 +66,14 @@ nav:
       - Behavioral Fingerprints: fingerprints.md
       - Cross-Model Testing: cross-model-testing.md
       - Registry: registry.md
+      - Dashboard: dashboard.md
   - Reference:
       - CLI Reference: cli-reference.md
       - Python API: python-api.md
   - Integrations:
       - Overview: integrations.md
-      - HuggingFace: integrations-hf.md
+      - HuggingFace Import: integrations-hf.md
+      - HuggingFace Export: integrations-hf-export.md
       - Inspect AI: integrations-inspect.md
   - Contributing: contributing.md
 

@@ -77,7 +77,7 @@ async def push_fingerprint_to_hub(
     except ImportError:
         return HFPushResult(
             success=False,
-            errors=["huggingface_hub not installed. Install with: pip install 'serum[hf]'"]
+            errors=["huggingface_hub not installed. Install with: uv add 'serum[hf]'"]
         )
 
     def _sync_push():
@@ -141,7 +141,7 @@ async def validate_hf_token(token: Optional[str] = None) -> Dict[str, Any]:
     except ImportError:
         return {
             "valid": False,
-            "error": "huggingface_hub not installed. Install with: pip install 'serum[hf]'"
+            "error": "huggingface_hub not installed. Install with: uv add 'serum[hf]'"
         }
 
     # Use provided token or env var
