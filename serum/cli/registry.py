@@ -318,3 +318,188 @@ def info_registry(fingerprint_id):
         console.print(result.stdout)
     except FileNotFoundError:
         console.print("[red]serum-registry not installed.[/red]")
+
+
+@registry.command("bootstrap")
+@click.option(
+    "--datasets",
+    "-d",
+    default="tier1",
+    help="Which datasets to bootstrap: tier1, tier2, all, or comma-separated dataset IDs",
+)
+@click.option(
+    "--samples",
+    "-s",
+    default=500,
+    help="Number of samples per fingerprint",
+)
+@click.option(
+    "--output",
+    "-o",
+    default="./registry-fingerprints",
+    help="Output directory for generated fingerprints",
+)
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    help="Show what would be generated without actually generating",
+)
+def bootstrap_registry(datasets, samples, output, dry_run):
+    """
+    Bootstrap the registry with curated HuggingFace datasets.
+
+    This command generates behavioral fingerprints from curated business process
+    datasets, ready for upload to serum-registry.
+
+    \b
+    Dataset tiers:
+      tier1 - Flagship datasets: Insurance Underwriting, Clinical Guidelines, AI Safety
+      tier2 - Business process: Customer Support, HR Policy, Legal Contracts
+      all   - All tier1 + tier2 datasets
+
+    \b
+    Examples:
+      serum registry bootstrap --datasets tier1 --samples 500
+      serum registry bootstrap --datasets all --output ./fingerprints
+      serum registry bootstrap --datasets "epfl-llm/guidelines,theatticusproject/cuad-qa"
+    """
+    from serum.integrations.huggingface import (
+        HFDatasetAdapter,
+        TIER_1_DATASETS,
+        TIER_2_DATASETS,
+        BUSINESS_PROCESS_DATASETS,
+        DATASET_PRESETS,
+    )
+
+    # Resolve dataset list
+    if datasets == "tier1":
+        dataset_ids = TIER_1_DATASETS
+    elif datasets == "tier2":
+        dataset_ids = TIER_2_DATASETS
+    elif datasets == "all":
+        dataset_ids = BUSINESS_PROCESS_DATASETS
+    else:
+        # Comma-separated list
+        dataset_ids = [d.strip() for d in datasets.split(",")]
+
+    # Validate datasets
+    valid_datasets = []
+    for dataset_id in dataset_ids:
+        if dataset_id in DATASET_PRESETS:
+            valid_datasets.append(dataset_id)
+        else:
+            console.print(f"[yellow]Warning: Unknown dataset preset '{dataset_id}', skipping[/yellow]")
+
+    if not valid_datasets:
+        console.print("[red]No valid datasets to bootstrap.[/red]")
+        console.print("Available presets:")
+        for d in BUSINESS_PROCESS_DATASETS:
+            preset = DATASET_PRESETS.get(d, {})
+            console.print(f"  - {d}: {preset.get('description', 'No description')}")
+        return
+
+    # Show plan
+    console.print(Panel.fit(
+        f"[bold]Bootstrap Plan[/bold]\n\n"
+        f"Datasets: {len(valid_datasets)}\n"
+        f"Samples per dataset: {samples}\n"
+        f"Output directory: {output}\n"
+        f"Total fingerprints: {len(valid_datasets)}",
+        title="Registry Bootstrap"
+    ))
+
+    table = Table(title="Datasets to Generate")
+    table.add_column("Dataset ID", style="cyan")
+    table.add_column("Domain Type", style="green")
+    table.add_column("Description")
+
+    for dataset_id in valid_datasets:
+        preset = DATASET_PRESETS.get(dataset_id, {})
+        table.add_row(
+            dataset_id,
+            preset.get("domain_type", "general"),
+            preset.get("description", "")[:50] + "..."
+        )
+
+    console.print(table)
+
+    if dry_run:
+        console.print("\n[yellow]Dry run - no fingerprints generated.[/yellow]")
+        return
+
+    # Generate fingerprints
+    output_path = Path(output)
+    output_path.mkdir(parents=True, exist_ok=True)
+
+    for idx, dataset_id in enumerate(valid_datasets, 1):
+        console.print(f"\n[blue][{idx}/{len(valid_datasets)}] Processing: {dataset_id}[/blue]")
+
+        preset = DATASET_PRESETS.get(dataset_id, {})
+        domain_type = preset.get("domain_type", "general")
+
+        # Create fingerprint ID from dataset name
+        fp_id = "fp_" + dataset_id.split("/")[-1].lower().replace("-", "_").replace(".", "_")
+
+        try:
+            adapter = HFDatasetAdapter(dataset_id)
+            fp_dir = adapter.save_fingerprint(
+                output_dir=output_path / fp_id,
+                name=preset.get("description", dataset_id),
+                max_samples=samples,
+            )
+            console.print(f"  [green]Created: {fp_dir}[/green]")
+
+        except ImportError as e:
+            console.print(f"  [red]Error: HuggingFace datasets not installed[/red]")
+            console.print("  Install with: uv add datasets")
+            break
+
+        except Exception as e:
+            console.print(f"  [red]Error processing {dataset_id}: {e}[/red]")
+            continue
+
+    console.print(f"\n[green]Bootstrap complete! Fingerprints saved to: {output_path}[/green]")
+    console.print("\nNext steps:")
+    console.print(f"  1. Review generated fingerprints in {output_path}")
+    console.print("  2. Generate baselines with: serum run-test --dataset-path <fingerprint>")
+    console.print("  3. Push to registry with: serum registry push <fingerprint>")
+
+
+@registry.command("list-presets")
+@click.option("--tier", "-t", type=int, help="Filter by tier (1 or 2)")
+def list_presets_cmd(tier):
+    """List available HuggingFace dataset presets for bootstrapping."""
+    from serum.integrations.huggingface import (
+        TIER_1_DATASETS,
+        TIER_2_DATASETS,
+        DATASET_PRESETS,
+    )
+
+    if tier == 1:
+        datasets = TIER_1_DATASETS
+        title = "Tier 1: Flagship Datasets"
+    elif tier == 2:
+        datasets = TIER_2_DATASETS
+        title = "Tier 2: Business Process Datasets"
+    else:
+        datasets = TIER_1_DATASETS + TIER_2_DATASETS
+        title = "All Business Process Presets"
+
+    table = Table(title=title)
+    table.add_column("Tier", style="dim")
+    table.add_column("Dataset ID", style="cyan")
+    table.add_column("Domain", style="green")
+    table.add_column("Description")
+
+    for dataset_id in datasets:
+        preset = DATASET_PRESETS.get(dataset_id, {})
+        tier_num = "1" if dataset_id in TIER_1_DATASETS else "2"
+        table.add_row(
+            tier_num,
+            dataset_id,
+            preset.get("domain_type", "general"),
+            preset.get("description", "")
+        )
+
+    console.print(table)
+    console.print(f"\nUse 'serum registry bootstrap --datasets <id>' to generate fingerprints.")
