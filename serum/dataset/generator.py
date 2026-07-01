@@ -177,7 +177,7 @@ class DatasetGenerator:
             embeddings = await batch_process(
                 output_texts,
                 self._generate_embedding,
-                batch_size=10
+                batch_size=4
             )
 
             # Add embeddings to instructions
@@ -469,17 +469,21 @@ class DatasetGenerator:
         return instructions
 
     async def _generate_embedding(self, text: str) -> List[float]:
-        """Generate embedding using litellm."""
-        try:
-            if not text.strip():
-                return [0.0] * 1536
-
-            response = await litellm.aembedding(
-                model=self.config.embedding_model,
-                input=text,
-                api_key=self.config.api_key
-            )
-            return response.data[0]["embedding"]
-        except Exception as e:
-            logger.error(f"Error generating embedding: {e}")
+        """Generate embedding using litellm, with retries for transient failures."""
+        if not text.strip():
             return [0.0] * 1536
+
+        last_err = None
+        for attempt in range(5):
+            try:
+                response = await litellm.aembedding(
+                    model=self.config.embedding_model,
+                    input=text[:8000],
+                    api_key=self.config.api_key
+                )
+                return response.data[0]["embedding"]
+            except Exception as e:
+                last_err = e
+                await asyncio.sleep(0.5 * (attempt + 1))
+        logger.error(f"Error generating embedding after retries: {last_err}")
+        return [0.0] * 1536

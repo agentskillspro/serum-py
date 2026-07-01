@@ -334,16 +334,19 @@ class Fingerprinter:
 
             # Generate embeddings for both expected and actual responses
             expected_texts = [d.get("output", "") for d in dataset]
+            # Serialized: local embedding model contends for VRAM with local candidate
+            # models; concurrent embedding bursts hit it mid-reload and 400. One-at-a-time
+            # (plus the retry in _generate_embedding) eliminates the contention.
             expected_embeddings = await batch_process(
                 expected_texts,
                 self._generate_embedding,
-                batch_size=10
+                batch_size=1
             )
 
             response_embeddings = await batch_process(
                 responses,
                 self._generate_embedding,
-                batch_size=10
+                batch_size=1
             )
 
             # Calculate semantic similarities
@@ -476,20 +479,24 @@ class Fingerprinter:
         return matches
 
     async def _generate_embedding(self, text: str) -> List[float]:
-        """Generate embedding using litellm."""
-        try:
-            if not text.strip():
-                return [0.0] * 1536
-
-            response = await litellm.aembedding(
-                model=self.config.embedding_model,
-                input=text,
-                api_key=self.config.api_key
-            )
-            return response.data[0]["embedding"]
-        except Exception as e:
-            logger.error(f"Error generating embedding: {e}")
+        """Generate embedding using litellm, with retries for transient failures."""
+        if not text.strip():
             return [0.0] * 1536
+
+        last_err = None
+        for attempt in range(5):
+            try:
+                response = await litellm.aembedding(
+                    model=self.config.embedding_model,
+                    input=text[:8000],
+                    api_key=self.config.api_key
+                )
+                return response.data[0]["embedding"]
+            except Exception as e:
+                last_err = e
+                await asyncio.sleep(0.5 * (attempt + 1))
+        logger.error(f"Error generating embedding after retries: {last_err}")
+        return [0.0] * 1536
 
     async def _llm_judge(
         self,
