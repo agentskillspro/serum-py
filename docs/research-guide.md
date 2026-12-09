@@ -578,7 +578,7 @@ When using Serum in safety research, please cite appropriately and ensure you:
   title={Serum: Domain-Specific Behavioral Fingerprinting for LLM Safety Evaluation},
   author={Dipankar Sarkar},
   year={2024},
-  url={https://github.com/anthropics/serum}
+  url={https://github.com/agentskillspro/serum-py}
 }
 ```
 

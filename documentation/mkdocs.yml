@@ -3,8 +3,8 @@ site_description: Domain-specific behavioral safety evaluation for LLMs
 site_author: Dipankar Sarkar
 site_url: https://anthropics.github.io/serum/
 
-repo_name: anthropics/serum
-repo_url: https://github.com/anthropics/serum
+repo_name: agentskillspro/serum-py
+repo_url: https://github.com/agentskillspro/serum-py
 
 theme:
   name: material
@@ -80,6 +80,6 @@ nav:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/anthropics/serum
+      link: https://github.com/agentskillspro/serum-py
   version:
     provider: mike

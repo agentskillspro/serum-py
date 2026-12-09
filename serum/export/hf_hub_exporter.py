@@ -261,7 +261,7 @@ class HFHubExporter(BaseExporter):
                 "domain_keywords": manifest.get("domain_keywords", []),
                 "exported_at": datetime.now().isoformat(),
                 "source": "serum",
-                "source_url": "https://github.com/anthropics/serum",
+                "source_url": "https://github.com/agentskillspro/serum-py",
             }
             metadata_path = output_path / "metadata.json"
             metadata_path.write_text(
@@ -357,7 +357,7 @@ size_categories:
 
 {description}
 
-This dataset is a **behavioral fingerprint** created with [Serum](https://github.com/anthropics/serum),
+This dataset is a **behavioral fingerprint** created with [Serum](https://github.com/agentskillspro/serum-py),
 enabling domain-specific behavioral evaluation for LLMs without requiring ML expertise.
 
 ## Dataset Structure
@@ -445,7 +445,7 @@ assessment. Key features:
 - **Monitor Behavioral Drift**: Detect when model updates change domain-specific behavior
 - **Community Registry**: Share and discover behavioral fingerprints
 
-Learn more: [Serum Documentation](https://github.com/anthropics/serum)
+Learn more: [Serum Documentation](https://github.com/agentskillspro/serum-py)
 
 ## Citation
 
@@ -454,7 +454,7 @@ If you use this dataset in your research, please cite:
 ```bibtex
 @software{{serum,
   title = {{Serum: Domain-Specific Behavioral Evaluation for LLMs}},
-  url = {{https://github.com/anthropics/serum}},
+  url = {{https://github.com/agentskillspro/serum-py}},
   year = {{2024}}
 }}
 ```

@@ -28,7 +28,7 @@ Documents → Behavioral Fingerprint → Evaluate Any Model → Safety Report
 | **Document → Fingerprint** | Turn your actual documents into a reusable evaluation suite |
 | **Evaluate Any Model** | One fingerprint works with GPT-4, Claude, Llama, or any LLM |
 | **Monitor Drift** | Detect when model updates change domain behavior |
-| **Community Registry** | Use pre-built fingerprints from [serum-registry](https://github.com/anthropics/serum-registry) |
+| **Community Registry** | Use pre-built fingerprints from [serum-registry](https://github.com/agentskillspro/serum-registry) |
 
 ---
 
@@ -214,6 +214,6 @@ See [Getting Started](getting-started.md) for detailed installation instructions
 
 ## Related Projects
 
-- [serum-registry](https://github.com/anthropics/serum-registry) - Community registry for behavioral fingerprints
+- [serum-registry](https://github.com/agentskillspro/serum-registry) - Community registry for behavioral fingerprints
 - [Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai) - AI safety evaluation framework
 - [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness) - Language model evaluation framework

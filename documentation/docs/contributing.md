@@ -8,9 +8,9 @@ Guidelines for contributing to Serum and the fingerprint registry.
 
 | Type | Description | Where |
 |------|-------------|-------|
-| **Code** | Bug fixes, features, improvements | [serum](https://github.com/anthropics/serum) |
-| **Fingerprints** | Share behavioral fingerprints | [serum-registry](https://github.com/anthropics/serum-registry) |
-| **Documentation** | Improve docs, add examples | [serum/docs](https://github.com/anthropics/serum) |
+| **Code** | Bug fixes, features, improvements | [serum](https://github.com/agentskillspro/serum-py) |
+| **Fingerprints** | Share behavioral fingerprints | [serum-registry](https://github.com/agentskillspro/serum-registry) |
+| **Documentation** | Improve docs, add examples | [serum/docs](https://github.com/agentskillspro/serum-py) |
 | **Issues** | Report bugs, request features | GitHub Issues |
 
 ---
@@ -27,7 +27,7 @@ Guidelines for contributing to Serum and the fingerprint registry.
 
 ```bash
 # Clone the repository
-git clone https://github.com/anthropics/serum.git
+git clone https://github.com/agentskillspro/serum-py.git
 cd serum
 
 # Install dependencies

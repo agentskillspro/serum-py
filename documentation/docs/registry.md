@@ -6,7 +6,7 @@ Use and contribute to the community registry of behavioral fingerprints.
 
 ## Overview
 
-The [serum-registry](https://github.com/anthropics/serum-registry) is a Git-based community registry for sharing behavioral fingerprints. It provides:
+The [serum-registry](https://github.com/agentskillspro/serum-registry) is a Git-based community registry for sharing behavioral fingerprints. It provides:
 
 - **Pre-built fingerprints** for common domains
 - **Community contributions** from domain experts

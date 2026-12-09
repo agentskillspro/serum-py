@@ -35,7 +35,7 @@ pip install serum
 ### From source (development)
 
 ```bash
-git clone https://github.com/anthropics/serum.git
+git clone https://github.com/agentskillspro/serum-py.git
 cd serum
 uv sync --extra dev
 ```

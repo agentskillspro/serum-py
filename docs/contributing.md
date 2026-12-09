@@ -20,7 +20,7 @@ There are several ways you can contribute:
 Fork the repository and clone it locally:
 
 ```bash
-git clone https://github.com/your-username/serum.git
+git clone https://github.com/agentskillspro/serum-py.git
 cd serum
 ```
 

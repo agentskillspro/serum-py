@@ -17,7 +17,7 @@
           API Docs
         </a>
         <a
-          href="https://github.com/anthropics/serum"
+          href="https://github.com/agentskillspro/serum-py"
           target="_blank"
           class="text-serum-200 hover:text-white"
         >
